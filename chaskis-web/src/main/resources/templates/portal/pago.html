@@ -103,9 +103,9 @@
             <span class="fw-semibold" th:text="${metodo == T(pe.loschaskis.modelo.enumeracion.MetodoPago).TARJETA ? 'Tarjeta de crédito o débito' : (metodo == T(pe.loschaskis.modelo.enumeracion.MetodoPago).TRANSFERENCIA ? 'Transferencia bancaria' : metodo.etiqueta)}">Yape</span>
             <span class="logos" th:switch="${metodo.name()}">
               <th:block th:case="'TARJETA'">
-                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/visa.svg', 60, 40, 'Visa')}"></th:block>
-                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/mastercard.svg', 60, 40, 'Mastercard')}"></th:block>
-                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/amex.svg', 60, 40, 'American Express')}"></th:block>
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/visa.png', 60, 40, 'Visa')}"></th:block>
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/mastercard.png', 60, 40, 'Mastercard')}"></th:block>
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/amex.png', 60, 40, 'American Express')}"></th:block>
               </th:block>
               <th:block th:case="'YAPE'">
                 <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/yape.png', 60, 40, 'Yape')}"></th:block>

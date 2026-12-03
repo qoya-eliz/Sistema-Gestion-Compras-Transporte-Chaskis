@@ -54,13 +54,9 @@
         <a class="btn btn-dorado mt-2" href="/#inicio">Buscar pasajes</a>
       </div>
 
-      <nav th:if="${pagina != null and pagina.totalPages > 1}" aria-label="Paginación">
-        <ul class="pagination paginacion-chaskis justify-content-center">
-          <li class="page-item" th:each="i : ${#numbers.sequence(1, pagina.totalPages)}" th:classappend="${i == pagina.number + 1} ? 'active'">
-            <a class="page-link" th:href="@{/mi-cuenta(pestana='realizados',pagina=${i})}" th:text="${i}">1</a>
-          </li>
-        </ul>
-      </nav>
+      <th:block th:if="${pagina != null}">
+        <th:block th:replace="~{fragmentos/comunes :: paginacionNumeros(${pagina.totalPages}, ${pagina.number + 1}, '/mi-cuenta', 'pestana=realizados', 'justify-content-center')}"></th:block>
+      </th:block>
     </div>
   </div>
 </main>

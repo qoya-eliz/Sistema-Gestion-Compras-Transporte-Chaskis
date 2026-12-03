@@ -37,15 +37,31 @@
   <!-- Paginación de un Page de Spring -->
   <nav th:fragment="paginacion(pagina, ruta)" th:if="${pagina != null and pagina.totalPages > 1}"
        aria-label="Paginación">
-    <ul class="pagination paginacion-chaskis justify-content-center">
+    <ul class="pagination paginacion-chaskis justify-content-center"
+        th:with="total=${pagina.totalPages}, actual=${pagina.number},
+        inicio=${total <= 5 or actual < 2 ? 0 : (actual > total - 3 ? total - 5 : actual - 2)},
+        fin=${inicio + 4 > total - 1 ? total - 1 : inicio + 4}">
       <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
         <a class="page-link" th:href="@{${ruta}(pagina=${pagina.number - 1})}" aria-label="Anterior">
           <i class="bi bi-chevron-left"></i>
         </a>
       </li>
-      <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-          th:classappend="${i == pagina.number} ? 'active'">
-        <a class="page-link" th:href="@{${ruta}(pagina=${i})}" th:text="${i + 1}"></a>
+      <!-- Primera página y puntos si hay omitidas -->
+      <li class="page-item" th:if="${inicio > 0}">
+        <a class="page-link" th:text="1"
+           th:href="@{${ruta}(pagina=${0})}"></a>
+      </li>
+      <li class="page-item disabled" th:if="${inicio > 1}"><span class="page-link">…</span></li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(inicio, fin)}"
+          th:classappend="${i == actual} ? 'active'">
+        <a class="page-link" th:text="${i + 1}"
+           th:href="@{${ruta}(pagina=${i})}"></a>
+      </li>
+      <!-- Puntos y última página -->
+      <li class="page-item disabled" th:if="${fin < total - 2}"><span class="page-link">…</span></li>
+      <li class="page-item" th:if="${fin < total - 1}">
+        <a class="page-link" th:text="${total}"
+           th:href="@{${ruta}(pagina=${total - 1})}"></a>
       </li>
       <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
         <a class="page-link" th:href="@{${ruta}(pagina=${pagina.number + 1})}" aria-label="Siguiente">
@@ -56,22 +72,41 @@
   </nav>
 
   <!-- Paginación de 10 filas que conserva los filtros aplicados -->
-  <nav th:fragment="paginacionFiltros(pagina, rutaBase, consulta)"
-       th:if="${pagina != null and pagina.totalPages > 1}" aria-label="Paginación">
-    <ul class="pagination pagination-sm paginacion-chaskis justify-content-end flex-wrap">
-      <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+  <th:block th:fragment="paginacionFiltros(pagina, rutaBase, consulta)" th:if="${pagina != null}">
+    <th:block th:replace="~{fragmentos/comunes :: paginacionNumeros(${pagina.totalPages}, ${pagina.number + 1}, ${rutaBase}, ${consulta}, 'pagination-sm justify-content-end')}"></th:block>
+  </th:block>
+
+  <!-- Lista de páginas: «numero» es la actual, desde 1 -->
+  <nav th:fragment="paginacionNumeros(total, numero, rutaBase, consulta, clases)" th:if="${total > 1}"
+       aria-label="Paginación">
+    <ul th:class="|pagination paginacion-chaskis flex-wrap ${clases}|"
+        th:with="inicio=${total <= 5 or numero < 3 ? 1 : (numero > total - 2 ? total - 4 : numero - 2)},
+        fin=${inicio + 4 > total ? total : inicio + 4}">
+      <li class="page-item" th:classappend="${numero <= 1} ? 'disabled'">
         <a class="page-link" aria-label="Anterior"
-           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + pagina.number}}">
+           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + (numero - 1)}}">
           <i class="bi bi-chevron-left"></i></a>
       </li>
-      <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-          th:classappend="${i == pagina.number} ? 'active'">
-        <a class="page-link" th:text="${i + 1}"
-           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + (i + 1)}}"></a>
+      <!-- Primera página y puntos si hay omitidas -->
+      <li class="page-item" th:if="${inicio > 1}">
+        <a class="page-link" th:text="1"
+           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + 1}}"></a>
       </li>
-      <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+      <li class="page-item disabled" th:if="${inicio > 2}"><span class="page-link">…</span></li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(inicio, fin)}"
+          th:classappend="${i == numero} ? 'active'">
+        <a class="page-link" th:text="${i}"
+           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + i}}"></a>
+      </li>
+      <!-- Puntos y última página -->
+      <li class="page-item disabled" th:if="${fin < total - 1}"><span class="page-link">…</span></li>
+      <li class="page-item" th:if="${fin < total}">
+        <a class="page-link" th:text="${total}"
+           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + total}}"></a>
+      </li>
+      <li class="page-item" th:classappend="${numero >= total} ? 'disabled'">
         <a class="page-link" aria-label="Siguiente"
-           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + (pagina.number + 2)}}">
+           th:href="@{${rutaBase + '?' + (#strings.isEmpty(consulta) ? '' : consulta + '&') + 'pagina=' + (numero + 1)}}">
           <i class="bi bi-chevron-right"></i></a>
       </li>
     </ul>
