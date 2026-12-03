@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Terminal')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('configuracion')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior(${formulario.id == null} ? 'Nueva terminal' : 'Editar terminal')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/configuracion/terminal/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="codigo">Código</label>
+            <input class="form-control text-uppercase" id="codigo" th:field="*{codigo}" th:errorclass="is-invalid" maxlength="10" required>
+            <div class="invalid-feedback" th:errors="*{codigo}"></div>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" id="nombre" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="80" required>
+            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="ciudad">Ciudad</label>
+            <input class="form-control" id="ciudad" th:field="*{ciudad}" th:errorclass="is-invalid" maxlength="40" required>
+            <div class="invalid-feedback" th:errors="*{ciudad}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="direccion">Dirección</label>
+            <input class="form-control" id="direccion" th:field="*{direccion}" th:errorclass="is-invalid" maxlength="150" required>
+            <div class="invalid-feedback" th:errors="*{direccion}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="horario">Horario de atención</label>
+            <input class="form-control" id="horario" th:field="*{horario}" th:errorclass="is-invalid" maxlength="80" required>
+            <div class="invalid-feedback" th:errors="*{horario}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input class="form-control" id="telefono" th:field="*{telefono}" th:errorclass="is-invalid" maxlength="20" required>
+            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="foto">Archivo de la foto (opcional)</label>
+            <input class="form-control" id="foto" th:field="*{foto}" th:errorclass="is-invalid" maxlength="120" placeholder="terminal-lima.jpg">
+            <div class="invalid-feedback" th:errors="*{foto}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/configuracion(pestana='terminales')}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

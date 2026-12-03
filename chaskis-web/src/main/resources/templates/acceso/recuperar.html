@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Recuperar contraseña')}"></head>
+<body>
+<div class="pagina-acceso">
+  <th:block th:replace="~{fragmentos/portal :: panelAcceso}"></th:block>
+
+  <main class="formulario-acceso">
+    <div class="contenido">
+      <a th:href="@{/}" class="logo-texto logo-movil">
+        <span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span>
+      </a>
+      <h1 class="h2 mb-2">¿Olvidaste tu contraseña?</h1>
+      <p class="mb-4">Escribe tu correo y te enviaremos un enlace para crear una nueva</p>
+
+      <div class="alert alerta-exito" th:if="${enviado}">
+        Si el correo está registrado, te enviamos un enlace. Revisa tu bandeja y spam.
+      </div>
+
+      <form th:action="@{/recuperar}" method="post">
+        <div class="mb-4">
+          <label class="form-label" for="correo">Correo electrónico</label>
+          <input class="form-control" type="email" id="correo" name="correo" required autofocus>
+        </div>
+        <button class="btn btn-dorado w-100" type="submit">Enviar enlace</button>
+      </form>
+
+      <p class="text-center mt-4 mb-0"><a th:href="@{/login}">← Volver a iniciar sesión</a></p>
+    </div>
+  </main>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

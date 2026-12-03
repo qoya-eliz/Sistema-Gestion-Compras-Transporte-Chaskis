@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Choferes')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('choferes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Choferes')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/choferes/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-4">
+            <label class="form-label" for="licencia">Licencia</label>
+            <select class="form-select" id="licencia" name="licencia">
+              <option value="TODAS" th:selected="${licencia == 'TODAS'}">Todas</option>
+              <option value="VIGENTE" th:selected="${licencia == 'VIGENTE'}">Vigente</option>
+              <option value="POR_VENCER" th:selected="${licencia == 'POR_VENCER'}">Por vencer (menos de 30 días)</option>
+              <option value="VENCIDA" th:selected="${licencia == 'VENCIDA'}">Vencida</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-4">
+            <label class="form-label" for="activo">Registro</label>
+            <select class="form-select" id="activo" name="activo">
+              <option value="activos" th:selected="${activo == 'activos'}">Activos</option>
+              <option value="inactivos" th:selected="${activo == 'inactivos'}">Inactivos</option>
+              <option value="todos" th:selected="${activo == 'todos'}">Todos</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-4 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/choferes}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <small class="text-secondary" th:text="|${pagina.totalElements} choferes|"></small>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener"
+             th:href="@{${'/admin/choferes/pdf' + (#strings.isEmpty(consulta) ? '' : '?' + consulta)}}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          <a class="btn btn-dorado" th:href="@{/admin/choferes/new}"><i class="bi bi-plus-lg me-1"></i>Nuevo chofer</a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead>
+            <tr><th>Chofer</th><th>DNI</th><th>Licencia</th><th>Vence</th><th>Celular</th><th>Próximo viaje</th><th>Registro</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="chofer : ${pagina.content}">
+              <td th:text="${chofer.nombreCompleto}"></td>
+              <td th:text="${chofer.dni}"></td>
+              <td th:text="${chofer.categoria.etiqueta}"></td>
+              <td class="text-nowrap">
+                <span th:text="${T(pe.loschaskis.util.FormatoUtil).fecha(chofer.licenciaVence)}"></span>
+                <span class="etiqueta-estado estado-mantenimiento ms-1" th:if="${chofer.estadoLicencia == 'POR_VENCER'}">Por vencer</span>
+                <span class="etiqueta-estado estado-agotado ms-1" th:if="${chofer.estadoLicencia == 'VENCIDA'}">Vencida</span>
+              </td>
+              <td th:text="${chofer.celular}"></td>
+              <td class="text-nowrap">
+                <span th:if="${chofer.proximoViaje != null}" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(chofer.proximoViaje)}"></span>
+                <span class="text-secondary" th:if="${chofer.proximoViaje == null}">Sin viajes</span>
+              </td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${chofer.activo} ? 'ACTIVO' : 'INACTIVO', ${chofer.activo} ? 'Activo' : 'Inactivo')}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/choferes/edit/{id}(id=${chofer.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${chofer.activo}" title="Desactivar"
+                        data-titulo="Desactivar chofer" data-boton="Sí, desactivar"
+                        th:attr="data-confirmar=|¿Desactivar a ${chofer.nombreCompleto}? Si tiene viajes futuros no se podrá.|,data-accion=@{/admin/choferes/borra/{id}(id=${chofer.id})}">
+                  <i class="bi bi-slash-circle"></i></button>
+                <button type="button" class="btn btn-contorno btn-sm" th:unless="${chofer.activo}" title="Reactivar"
+                        data-titulo="Reactivar chofer" data-boton="Sí, reactivar"
+                        th:attr="data-confirmar=|¿Reactivar a ${chofer.nombreCompleto}?|,data-accion=@{/admin/choferes/activa/{id}(id=${chofer.id})}">
+                  <i class="bi bi-arrow-counterclockwise"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="8" class="text-center text-secondary">No hay choferes con esos filtros</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

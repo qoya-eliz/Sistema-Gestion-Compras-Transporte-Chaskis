@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Nueva contraseña')}"></head>
+<body>
+<div class="pagina-acceso">
+  <th:block th:replace="~{fragmentos/portal :: panelAcceso}"></th:block>
+
+  <main class="formulario-acceso">
+    <div class="contenido">
+      <a th:href="@{/}" class="logo-texto logo-movil">
+        <span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span>
+      </a>
+
+      <!-- Enlace vencido o usado -->
+      <th:block th:unless="${tokenValido}">
+        <h1 class="h2 mb-3">El enlace venció o ya se usó</h1>
+        <p class="mb-4">Pide otro enlace para crear tu nueva contraseña.</p>
+        <a class="btn btn-dorado w-100" th:href="@{/recuperar}">Pedir otro enlace</a>
+      </th:block>
+
+      <th:block th:if="${tokenValido}">
+        <h1 class="h2 mb-4">Crea una nueva contraseña</h1>
+        <div class="alert alerta-error" th:if="${mensajeError}" th:text="${mensajeError}"></div>
+
+        <form th:action="@{/restablecer}" th:object="${formulario}" method="post">
+          <input type="hidden" th:field="*{token}">
+          <div class="mb-3">
+            <label class="form-label" for="contrasena">Nueva contraseña</label>
+            <div class="campo-contrasena">
+              <input class="form-control" type="password" id="contrasena" th:field="*{contrasena}"
+                     th:errorclass="is-invalid" autocomplete="new-password" data-contrasena-nueva required>
+              <button class="ver-contrasena" type="button" aria-label="Mostrar u ocultar la contraseña">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="text-danger small" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+            <ul class="requisitos-contrasena">
+              <li>Mínimo 8 caracteres</li>
+              <li>Al menos una letra</li>
+              <li>Al menos un número</li>
+            </ul>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="confirmarContrasena">Confirmar contraseña</label>
+            <input class="form-control" type="password" id="confirmarContrasena" th:field="*{confirmarContrasena}"
+                   autocomplete="new-password" required>
+          </div>
+          <button class="btn btn-dorado w-100" type="submit">Guardar contraseña</button>
+        </form>
+      </th:block>
+    </div>
+  </main>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/contrasena.js}"></script>
+</body>
+</html>

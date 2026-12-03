@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Elige tus asientos')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pasosCompra(2)}"></th:block>
+
+<section class="cabecera-pagina">
+  <div class="container">
+    <h1>Selecciona tus asientos</h1>
+    <p th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad} · ${T(pe.loschaskis.util.FormatoUtil).diaMes(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)}|">
+      Lima → Cusco · Sáb 24 ene · 17:00 · VIP</p>
+  </div>
+</section>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+  <a class="d-inline-block mb-3" th:href="@{${volver}}"><i class="bi bi-arrow-left me-1"></i>Volver a resultados</a>
+
+  <form th:action="@{/viajes/{id}/asientos(id=${viaje.id})}" method="post" id="formulario-asientos"
+        th:attr="data-precio=${resumen.precio}">
+    <div class="row g-4">
+      <!-- Plano del bus -->
+      <div class="col-lg-7">
+        <div class="leyenda-plano">
+          <span><i></i>Disponible</span>
+          <span><i class="elegido"></i>Seleccionado</span>
+          <span><i class="ocupado"></i>Ocupado</span>
+        </div>
+        <div class="bus-plano">
+          <div class="bus-frente">
+            <span><i class="bi bi-circle"></i>Conductor</span>
+            <span><i class="bi bi-door-open"></i>Puerta delantera</span>
+          </div>
+          <div class="bus-fila" th:each="fila : ${plano}">
+            <th:block th:each="asiento, vuelta : ${fila}">
+              <span class="pasillo-bus" th:if="${vuelta.index == izquierda}"></span>
+              <button type="button" class="asiento-elegir" th:text="${asiento.numero}"
+                      th:disabled="${asiento.estado != 'LIBRE'}"
+                      th:attr="data-numero=${asiento.numero},data-lugar=${(vuelta.first or vuelta.last) ? 'Ventana' : 'Pasillo'},title=|Asiento ${asiento.numero} · ${(vuelta.first or vuelta.last) ? 'Ventana' : 'Pasillo'}|,aria-label=|Asiento ${asiento.numero}|"></button>
+            </th:block>
+          </div>
+          <div class="bus-fondo"><i class="bi bi-droplet me-1"></i>Baño</div>
+        </div>
+      </div>
+
+      <!-- Panel que crece con cada asiento -->
+      <div class="col-lg-5">
+        <aside class="panel-asientos" aria-live="polite">
+          <h2 class="h5 mb-3">Tus asientos <span id="contador-asientos"></span></h2>
+          <div class="vacio-asientos" id="vacio-asientos">
+            <i class="bi bi-person-workspace"></i>
+            Elige tus asientos en el plano
+          </div>
+          <ul class="lista-elegidos" id="lista-elegidos"></ul>
+          <div id="campos-asientos"></div>
+
+          <dl class="mb-3 small">
+            <dt class="text-secondary">Viaje</dt>
+            <dd class="mb-1" th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</dd>
+            <dd class="mb-1" th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salida)}|">Sáb 24 ene 2026 · 17:00</dd>
+            <dd class="mb-0" th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)} · ${viaje.servicio.tipoAsiento} ${viaje.servicio.anguloAsiento}°|">VIP</dd>
+          </dl>
+          <div class="d-flex justify-content-between small mb-1">
+            <span id="cuenta-precio">0 × S/ 0.00</span>
+          </div>
+          <div class="total-linea mb-3"><span>Total</span><span id="total-asientos">S/ 0.00</span></div>
+          <button class="btn btn-dorado w-100" type="submit" id="boton-continuar" disabled>Continuar</button>
+        </aside>
+      </div>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/asientos-compra.js}"></script>
+</body>
+</html>

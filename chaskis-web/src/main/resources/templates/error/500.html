@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Algo salió mal')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<main class="container pagina-mensaje">
+  <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('ilustracion-error.png', 600, 400, 'Señal de camino')}"></th:block>
+  <h1 class="h2">Algo salió mal de nuestro lado</h1>
+  <p class="mb-4">Intenta de nuevo en unos minutos. Si sigue pasando, escríbenos.</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a class="btn btn-dorado" th:href="@{/}">Volver al inicio</a>
+    <a class="btn btn-contorno" href="/#contacto">Contacto</a>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

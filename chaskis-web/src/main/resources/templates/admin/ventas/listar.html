@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Ventas')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('ventas')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Ventas')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/ventas/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="desde">Desde</label>
+            <input class="form-control" type="date" id="desde" name="desde" th:value="${desde}">
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="hasta">Hasta</label>
+            <input class="form-control" type="date" id="hasta" name="hasta" th:value="${hasta}">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="ruta">Ruta</label>
+            <select class="form-select" id="ruta" name="ruta">
+              <option value="">Todas</option>
+              <option th:each="r : ${rutas}" th:value="${r.id}" th:selected="${r.id == rutaId}"
+                      th:text="|${r.codigo} · ${r.terminalOrigen.ciudad} → ${r.terminalDestino.ciudad}|"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="metodo">Medio de pago</label>
+            <select class="form-select" id="metodo" name="metodo">
+              <option value="">Todos</option>
+              <option th:each="m : ${metodos}" th:value="${m}" th:selected="${m == metodoElegido}" th:text="${m.etiqueta}"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="tipo">Comprobante</label>
+            <select class="form-select" id="tipo" name="tipo">
+              <option value="">Todos</option>
+              <option th:each="t : ${tipos}" th:value="${t}" th:selected="${t == tipoElegido}" th:text="${t.etiqueta}"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="documento">Documento del pasajero</label>
+            <input class="form-control" id="documento" name="documento" th:value="${documento}" maxlength="12" inputmode="numeric">
+          </div>
+          <div class="col-12 col-lg-9 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/ventas}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <!-- Totales del filtro -->
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="tarjeta-chaskis indicador"><div class="titulo">Ventas</div><div class="valor" th:text="${totales.cantidad}">0</div></div></div>
+        <div class="col-6 col-lg-3"><div class="tarjeta-chaskis indicador"><div class="titulo">Total vendido</div><div class="valor" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(totales.total)}">S/ 0.00</div></div></div>
+        <div class="col-6 col-lg-3"><div class="tarjeta-chaskis indicador"><div class="titulo">Subtotal sin IGV</div><div class="valor" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(totales.subtotal)}">S/ 0.00</div></div></div>
+        <div class="col-6 col-lg-3"><div class="tarjeta-chaskis indicador"><div class="titulo">IGV</div><div class="valor" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(totales.igv)}">S/ 0.00</div></div></div>
+      </div>
+
+      <div class="d-flex justify-content-end mb-2">
+        <a class="btn btn-contorno" target="_blank" rel="noopener"
+           th:href="@{${'/admin/ventas/pdf' + (#strings.isEmpty(consulta) ? '' : '?' + consulta)}}">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead>
+            <tr><th>Código</th><th>Fecha</th><th>Comprador</th><th>Viaje</th><th>Pasajes</th><th>Medio</th><th>Comprobante</th><th>Total</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="venta : ${pagina.content}">
+              <td class="fw-semibold" th:text="${venta.codigo}"></td>
+              <td class="text-nowrap" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(venta.fecha)}"></td>
+              <td th:text="${venta.comprador}"></td>
+              <td class="text-nowrap" th:text="|${venta.rutaCodigo} · ${T(pe.loschaskis.util.FormatoUtil).fechaCorta(venta.salida)}|"></td>
+              <td th:text="${venta.pasajes}"></td>
+              <td th:text="${venta.metodo.etiqueta}"></td>
+              <td class="text-nowrap" th:text="${venta.comprobante}"></td>
+              <td class="text-nowrap" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(venta.total)}"></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/ventas/ver/{id}(id=${venta.id})}" title="Ver detalle"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-contorno btn-sm" target="_blank" rel="noopener" th:href="@{/admin/ventas/comprobante/{id}(id=${venta.id})}" title="Comprobante PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" title="Reenviar correo"
+                        data-titulo="Reenviar correo" data-boton="Sí, reenviar"
+                        th:attr="data-confirmar=|¿Reenviar el correo de la compra ${venta.codigo}? Solo se permite una vez por minuto.|,data-accion=@{/admin/ventas/reenviar/{id}(id=${venta.id})}">
+                  <i class="bi bi-envelope"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="9" class="text-center text-secondary">No hay ventas con esos filtros</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Usuarios y roles')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('usuarios')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior(${formulario.id == null} ? 'Nuevo usuario' : 'Editar usuario')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/usuarios/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="tipoDocumento">Tipo de documento</label>
+            <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}">
+              <option th:each="tipo : ${tiposDocumento}" th:value="${tipo}" th:text="${tipo.etiqueta}"></option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="numeroDocumento">Número</label>
+            <input class="form-control" id="numeroDocumento" th:field="*{numeroDocumento}" th:errorclass="is-invalid"
+                   maxlength="12" required>
+            <div class="invalid-feedback" th:errors="*{numeroDocumento}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="nombres">Nombres</label>
+            <input class="form-control" id="nombres" th:field="*{nombres}" th:errorclass="is-invalid" maxlength="80" required>
+            <div class="invalid-feedback" th:errors="*{nombres}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="apellidos">Apellidos</label>
+            <input class="form-control" id="apellidos" th:field="*{apellidos}" th:errorclass="is-invalid" maxlength="80" required>
+            <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="correo">Correo electrónico</label>
+            <input class="form-control" type="email" id="correo" th:field="*{correo}" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{correo}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="celular">Celular (opcional)</label>
+            <input class="form-control" id="celular" th:field="*{celular}" th:errorclass="is-invalid" maxlength="9">
+            <div class="invalid-feedback" th:errors="*{celular}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="rol">Rol</label>
+            <select class="form-select" id="rol" th:field="*{rol}" th:disabled="${esPropio}">
+              <option th:each="opcion : ${rolesPersonal}" th:value="${opcion}" th:text="${opcion.etiqueta}"></option>
+            </select>
+            <!-- El campo deshabilitado no se envía: se repite oculto -->
+            <input type="hidden" name="rol" th:value="${formulario.rol}" th:if="${esPropio}">
+            <div class="form-text" th:if="${esPropio}">No puedes cambiar tu propio rol.</div>
+          </div>
+        </div>
+        <p class="text-secondary mt-3 mb-0" th:if="${formulario.id == null}">
+          Al guardar, le llegará un correo para crear su contraseña (el enlace dura 48 horas).
+        </p>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit">Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/usuarios}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

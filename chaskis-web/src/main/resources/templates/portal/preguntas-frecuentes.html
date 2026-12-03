@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Preguntas frecuentes')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: cabeceraPagina('Preguntas frecuentes', 'Lo que más nos preguntan')}"></th:block>
+<main class="container py-4">
+  <div class="accordion" id="preguntas">
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#p1" aria-expanded="true" aria-controls="p1">¿Cómo encuentro mi compra?</button></h2>
+      <div id="p1" class="accordion-collapse collapse show" data-bs-parent="#preguntas"><div class="accordion-body">
+        Entra a <a th:href="@{/mis-reservas}">Mis reservas</a> y escribe tu código de reserva (te llegó por correo y está en tu pasaje PDF) con el documento de uno de los pasajeros. Si tienes cuenta, tus compras aparecen solas en <a th:href="@{/mi-cuenta}">Mi cuenta</a>.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p2" aria-expanded="false" aria-controls="p2">¿Qué documento llevo?</button></h2>
+      <div id="p2" class="accordion-collapse collapse" data-bs-parent="#preguntas"><div class="accordion-body">
+        El documento de identidad original de cada pasajero, el mismo con el que se compró el pasaje. Sin él no se puede embarcar.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p3" aria-expanded="false" aria-controls="p3">¿Cuánto equipaje puedo llevar?</button></h2>
+      <div id="p3" class="accordion-collapse collapse" data-bs-parent="#preguntas"><div class="accordion-body">
+        Cada pasajero puede llevar 20 kg en bodega y 5 kg de equipaje de mano.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p4" aria-expanded="false" aria-controls="p4">¿Qué pasa si reprograman mi viaje?</button></h2>
+      <div id="p4" class="accordion-collapse collapse" data-bs-parent="#preguntas"><div class="accordion-body">
+        Si por clima u otra causa de fuerza mayor la salida no puede realizarse, el viaje se reprograma. Tu pasaje y tu asiento siguen valiendo para la nueva hora y te avisamos por correo.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p5" aria-expanded="false" aria-controls="p5">¿Puedo pedir devolución?</button></h2>
+      <div id="p5" class="accordion-collapse collapse" data-bs-parent="#preguntas"><div class="accordion-body">
+        No. Los pasajes no tienen devolución.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p6" aria-expanded="false" aria-controls="p6">¿Cómo recupero mi contraseña?</button></h2>
+      <div id="p6" class="accordion-collapse collapse" data-bs-parent="#preguntas"><div class="accordion-body">
+        En <a th:href="@{/login}">Ingresar</a> elige «¿Olvidaste tu contraseña?», escribe tu correo y te enviaremos un enlace para crear una nueva.
+      </div></div>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

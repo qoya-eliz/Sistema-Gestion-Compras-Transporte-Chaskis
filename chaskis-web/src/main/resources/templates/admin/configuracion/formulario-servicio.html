@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Servicio')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('configuracion')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Editar servicio')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/configuracion/servicio/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="nombre">Servicio</label>
+            <input class="form-control" id="nombre" th:value="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(formulario.nombre)}" readonly>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="tipoAsiento">Tipo de asiento</label>
+            <input class="form-control" id="tipoAsiento" th:field="*{tipoAsiento}" th:errorclass="is-invalid" maxlength="30" required>
+            <div class="invalid-feedback" th:errors="*{tipoAsiento}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="anguloAsiento">Ángulo del asiento (°)</label>
+            <input class="form-control" type="number" id="anguloAsiento" th:field="*{anguloAsiento}" th:errorclass="is-invalid" min="90" max="180" required>
+            <div class="invalid-feedback" th:errors="*{anguloAsiento}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Capacidad</label>
+            <input class="form-control bg-light" id="capacidad" readonly>
+            <div class="form-text">Filas × (izquierda + derecha)</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="filas">Filas</label>
+            <input class="form-control" type="number" id="filas" th:field="*{filas}" th:errorclass="is-invalid" min="1" max="20"
+                   th:readonly="${conBuses}" required>
+            <div class="invalid-feedback" th:errors="*{filas}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="asientosIzquierda">Asientos a la izquierda</label>
+            <input class="form-control" type="number" id="asientosIzquierda" th:field="*{asientosIzquierda}" th:errorclass="is-invalid"
+                   min="1" max="3" th:readonly="${conBuses}" required>
+            <div class="invalid-feedback" th:errors="*{asientosIzquierda}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="asientosDerecha">Asientos a la derecha</label>
+            <input class="form-control" type="number" id="asientosDerecha" th:field="*{asientosDerecha}" th:errorclass="is-invalid"
+                   min="1" max="3" th:readonly="${conBuses}" required>
+            <div class="invalid-feedback" th:errors="*{asientosDerecha}"></div>
+          </div>
+          <div class="col-12" th:if="${conBuses}">
+            <p class="form-text mb-0">Ya hay buses de este servicio: las filas y los asientos no se pueden cambiar.</p>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="incluye">Qué incluye</label>
+            <input class="form-control" id="incluye" th:field="*{incluye}" th:errorclass="is-invalid" maxlength="255" required>
+            <div class="invalid-feedback" th:errors="*{incluye}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="descripcion">Descripción (opcional)</label>
+            <input class="form-control" id="descripcion" th:field="*{descripcion}" th:errorclass="is-invalid" maxlength="255">
+            <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="foto">Archivo de la foto (opcional)</label>
+            <input class="form-control" id="foto" th:field="*{foto}" th:errorclass="is-invalid" maxlength="120">
+            <div class="invalid-feedback" th:errors="*{foto}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/configuracion(pestana='servicios')}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script>
+  // Calcula la capacidad al cambiar filas o asientos
+  var camposPlano = ['filas', 'asientosIzquierda', 'asientosDerecha'].map(function (id) {
+    return document.getElementById(id);
+  });
+  function calcularCapacidad() {
+    var filas = parseInt(camposPlano[0].value, 10) || 0;
+    var izquierda = parseInt(camposPlano[1].value, 10) || 0;
+    var derecha = parseInt(camposPlano[2].value, 10) || 0;
+    document.getElementById('capacidad').value = filas * (izquierda + derecha) + ' asientos';
+  }
+  camposPlano.forEach(function (campo) {
+    campo.addEventListener('input', calcularCapacidad);
+  });
+  calcularCapacidad();
+</script>
+</body>
+</html>

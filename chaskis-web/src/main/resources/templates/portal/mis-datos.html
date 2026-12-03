@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Mis datos')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: cabeceraPagina('Mis datos', 'Estos datos se cargan solos cuando compras')}"></th:block>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <th:block th:replace="~{fragmentos/portal :: menuCuenta(${seccion})}"></th:block>
+    </div>
+    <div class="col-lg-9">
+      <form class="tarjeta-blanca" th:action="@{/mi-cuenta/datos}" method="post">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Tipo de documento</label>
+            <input class="form-control bg-light" th:value="${usuario.tipoDocumento.etiqueta}" readonly>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Número de documento</label>
+            <input class="form-control bg-light" th:value="${usuario.numeroDocumento}" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="nombres">Nombres</label>
+            <input class="form-control" th:classappend="${usuario.tipoDocumento.name() == 'DNI'} ? 'bg-light'" id="nombres" name="nombres"
+                   th:value="${usuario.nombres}" th:readonly="${usuario.tipoDocumento.name() == 'DNI'}" maxlength="80">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="apellidos">Apellidos</label>
+            <input class="form-control" th:classappend="${usuario.tipoDocumento.name() == 'DNI'} ? 'bg-light'" id="apellidos" name="apellidos"
+                   th:value="${usuario.apellidos}" th:readonly="${usuario.tipoDocumento.name() == 'DNI'}" maxlength="80">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Correo electrónico</label>
+            <input class="form-control bg-light" th:value="${usuario.correo}" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="celular">Celular</label>
+            <input class="form-control" id="celular" name="celular" th:value="${usuario.celular}" maxlength="9"
+                   inputmode="numeric" placeholder="9XXXXXXXX" required>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3">Para cambiar tu documento, tu correo o tus nombres con DNI, comunícate con nosotros.</p>
+        <button class="btn btn-dorado" type="submit">Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Bus')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('buses')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior(${formulario.id == null} ? 'Nuevo bus' : 'Editar bus')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/buses/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="placa">Placa</label>
+            <input class="form-control text-uppercase" id="placa" th:field="*{placa}" th:errorclass="is-invalid"
+                   maxlength="7" placeholder="ABC-123" required>
+            <div class="invalid-feedback" th:errors="*{placa}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="servicioId">Servicio</label>
+            <select class="form-select" id="servicioId" th:field="*{servicioId}" th:errorclass="is-invalid" required>
+              <option value="">Elige el servicio</option>
+              <option th:each="s : ${servicios}" th:value="${s.id}" th:attr="data-capacidad=${s.capacidad}"
+                      th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(s.nombre)}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{servicioId}"></div>
+            <div class="form-text">Capacidad: <strong id="capacidad-bus">—</strong> asientos (la define el servicio).</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="marca">Marca</label>
+            <input class="form-control" id="marca" th:field="*{marca}" th:errorclass="is-invalid" maxlength="40" required>
+            <div class="invalid-feedback" th:errors="*{marca}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="modelo">Modelo</label>
+            <input class="form-control" id="modelo" th:field="*{modelo}" th:errorclass="is-invalid" maxlength="40" required>
+            <div class="invalid-feedback" th:errors="*{modelo}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="anio">Año</label>
+            <input class="form-control" type="number" id="anio" th:field="*{anio}" th:errorclass="is-invalid"
+                   min="2010" th:max="${anioMaximo}" required>
+            <div class="invalid-feedback" th:errors="*{anio}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="estado">Estado</label>
+            <select class="form-select" id="estado" th:field="*{estado}" th:errorclass="is-invalid">
+              <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{estado}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/buses}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script>
+  // Muestra la capacidad del servicio elegido
+  var selectorServicio = document.getElementById('servicioId');
+  function mostrarCapacidad() {
+    var opcion = selectorServicio.options[selectorServicio.selectedIndex];
+    document.getElementById('capacidad-bus').textContent = opcion && opcion.dataset.capacidad ? opcion.dataset.capacidad : '—';
+  }
+  selectorServicio.addEventListener('change', mostrarCapacidad);
+  mostrarCapacidad();
+</script>
+</body>
+</html>

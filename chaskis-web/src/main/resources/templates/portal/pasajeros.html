@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/portal :: cabeza('Datos de los pasajeros')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pasosCompra(3)}"></th:block>
+
+<section class="cabecera-pagina">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <h1>Datos de los pasajeros</h1>
+      <p>Completa un formulario por cada asiento</p>
+    </div>
+    <th:block th:replace="~{fragmentos/portal :: temporizador(${segundosRestantes})}"></th:block>
+  </div>
+</section>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <!-- Aviso para quien no tiene sesión -->
+  <div class="aviso-cuenta" sec:authorize="!isAuthenticated()">
+    <i class="bi bi-person-circle me-1"></i>¿Tienes cuenta?
+    <a class="fw-semibold" th:href="@{/login(destino='/compra/pasajeros')}">Inicia sesión</a> para completar tus datos más rápido ·
+    <a class="fw-semibold" th:href="@{/registro(destino='/compra/pasajeros')}">Crear cuenta</a>
+  </div>
+
+  <form th:action="@{/compra/pasajeros}" th:object="${formulario}" method="post" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <!-- Un bloque por asiento -->
+        <section class="bloque-pasajero" th:each="pasajero, e : *{pasajeros}" data-consulta-documento
+                 th:attr="data-url-dni=@{/consulta-dni/}">
+          <h2>
+            <span class="asiento-etiqueta" th:text="${compra.asientos[e.index]}">7</span>
+            <span th:text="|Pasajero ${e.count} · Asiento ${compra.asientos[e.index]} · ${posiciones[e.index]}|">Pasajero 1 · Asiento 7 · Ventana</span>
+          </h2>
+          <div class="form-check mb-3" th:if="${e.first and cliente != null}">
+            <input class="form-check-input" type="checkbox" id="soy-pasajero"
+                   th:attr="data-tipo=${cliente.tipoDocumento.name()},data-numero=${cliente.numeroDocumento},data-nombres=${cliente.nombres},data-apellidos=${cliente.apellidos}">
+            <label class="form-check-label" for="soy-pasajero">Soy este pasajero</label>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label" th:for="|pasajeros${e.index}.tipoDocumento|">Tipo de documento</label>
+              <select class="form-select" th:field="*{pasajeros[__${e.index}__].tipoDocumento}" data-doc-tipo>
+                <option th:each="tipo : ${tiposDocumento}" th:value="${tipo}" th:text="${tipo.etiqueta}"></option>
+              </select>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label" th:for="|pasajeros${e.index}.numeroDocumento|">Número de documento</label>
+              <input class="form-control" th:field="*{pasajeros[__${e.index}__].numeroDocumento}" maxlength="12"
+                     th:errorclass="is-invalid" autocomplete="off" data-doc-numero required>
+              <small class="estado-documento" data-doc-estado></small>
+              <div class="text-danger small" th:if="${#fields.hasErrors('pasajeros[__${e.index}__].numeroDocumento')}"
+                   th:errors="*{pasajeros[__${e.index}__].numeroDocumento}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" th:for="|pasajeros${e.index}.nombres|">Nombres</label>
+              <input class="form-control" th:field="*{pasajeros[__${e.index}__].nombres}" maxlength="80"
+                     th:errorclass="is-invalid" data-doc-nombres required>
+              <div class="text-danger small" th:if="${#fields.hasErrors('pasajeros[__${e.index}__].nombres')}"
+                   th:errors="*{pasajeros[__${e.index}__].nombres}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" th:for="|pasajeros${e.index}.apellidos|">Apellidos</label>
+              <input class="form-control" th:field="*{pasajeros[__${e.index}__].apellidos}" maxlength="80"
+                     th:errorclass="is-invalid" data-doc-apellidos required>
+              <div class="text-danger small" th:if="${#fields.hasErrors('pasajeros[__${e.index}__].apellidos')}"
+                   th:errors="*{pasajeros[__${e.index}__].apellidos}"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contacto del comprador -->
+        <section class="bloque-pasajero">
+          <h2><i class="bi bi-envelope me-2"></i>Datos de contacto</h2>
+          <p class="text-secondary small">Aquí te enviamos tus pasajes y tu comprobante.</p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="correo">Correo electrónico</label>
+              <input class="form-control" type="email" id="correo" th:field="*{correo}" th:errorclass="is-invalid"
+                     maxlength="120" autocomplete="email" required>
+              <div class="text-danger small" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="confirmarCorreo">Confirmar correo</label>
+              <input class="form-control" type="email" id="confirmarCorreo" th:field="*{confirmarCorreo}"
+                     th:errorclass="is-invalid" maxlength="120" autocomplete="off" required>
+              <div class="text-danger small" th:if="${#fields.hasErrors('confirmarCorreo')}" th:errors="*{confirmarCorreo}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="celular">Celular</label>
+              <input class="form-control" type="tel" id="celular" th:field="*{celular}" th:errorclass="is-invalid"
+                     maxlength="9" inputmode="numeric" placeholder="9XXXXXXXX" autocomplete="tel" required>
+              <div class="text-danger small" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="d-flex justify-content-between">
+          <a class="btn btn-contorno" th:href="@{/viajes/{id}/asientos(id=${viaje.id})}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+          <button class="btn btn-dorado" type="submit">Continuar al pago<i class="bi bi-arrow-right ms-2"></i></button>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <th:block th:replace="~{fragmentos/portal :: resumenCompra}"></th:block>
+      </div>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: avisoTiempo('/viajes/' + ${viaje.id} + '/asientos')}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/consulta-documento.js}"></script>
+<script th:src="@{/js/pasajeros.js}"></script>
+<script th:src="@{/js/temporizador.js}"></script>
+</body>
+</html>

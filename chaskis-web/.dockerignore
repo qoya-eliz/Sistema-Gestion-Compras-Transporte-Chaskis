@@ -1,0 +1,9 @@
+# Nada de claves ni archivos locales dentro de la imagen
+.env
+.env.*
+!.env.ejemplo
+target
+.git
+.idea
+.vscode
+*.log

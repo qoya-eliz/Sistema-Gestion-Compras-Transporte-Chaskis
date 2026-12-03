@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/portal :: cabeza('Acceso denegado')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<main class="container pagina-mensaje">
+  <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('ilustracion-error.png', 600, 400, 'Señal de camino')}"></th:block>
+  <h1 class="h2">No tienes acceso a esta sección</h1>
+  <p class="mb-4">Tu cuenta no tiene permiso para ver esta página.</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a class="btn btn-dorado" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Ir a mi panel</a>
+    <a class="btn btn-dorado" sec:authorize="hasRole('EMBARQUE')" th:href="@{/embarque}">Ir a mi panel</a>
+    <a class="btn btn-dorado" sec:authorize="!hasAnyRole('ADMIN','EMBARQUE')" th:href="@{/}">Ir al inicio</a>
+    <form th:action="@{/logout}" method="post">
+      <button class="btn btn-contorno" type="submit">Cerrar sesión e ingresar con otra cuenta</button>
+    </form>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Rutas y tarifas')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('rutas')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Rutas y tarifas')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/rutas/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-4">
+            <label class="form-label" for="activo">Registro</label>
+            <select class="form-select" id="activo" name="activo">
+              <option value="activos" th:selected="${activo == 'activos'}">Activas</option>
+              <option value="inactivos" th:selected="${activo == 'inactivos'}">Inactivas</option>
+              <option value="todos" th:selected="${activo == 'todos'}">Todas</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-8 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/rutas}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <small class="text-secondary" th:text="|${pagina.totalElements} rutas|"></small>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener"
+             th:href="@{${'/admin/rutas/pdf' + (#strings.isEmpty(consulta) ? '' : '?' + consulta)}}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          <a class="btn btn-dorado" th:href="@{/admin/rutas/new}"><i class="bi bi-plus-lg me-1"></i>Nueva ruta</a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead>
+            <tr><th>Código</th><th>Origen</th><th>Destino</th><th>Distancia</th><th>Precios (Económico · Ejecutivo · Premium)</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="ruta : ${pagina.content}">
+              <td class="fw-semibold" th:text="${ruta.codigo}"></td>
+              <td th:text="${ruta.origen}"></td>
+              <td th:text="${ruta.destino}"></td>
+              <td th:text="|${ruta.distanciaKm} km|"></td>
+              <td th:text="${ruta.precios}"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${ruta.activo} ? 'ACTIVO' : 'INACTIVO', ${ruta.activo} ? 'Activa' : 'Inactiva')}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/rutas/ver/{id}(id=${ruta.id})}" title="Ver tarifas"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/rutas/edit/{id}(id=${ruta.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${ruta.activo}" title="Desactivar"
+                        data-titulo="Desactivar ruta" data-boton="Sí, desactivar"
+                        th:attr="data-confirmar=|¿Desactivar la ruta ${ruta.codigo}? Ya no se podrán programar viajes en ella.|,data-accion=@{/admin/rutas/borra/{id}(id=${ruta.id})}">
+                  <i class="bi bi-slash-circle"></i></button>
+                <button type="button" class="btn btn-contorno btn-sm" th:unless="${ruta.activo}" title="Reactivar"
+                        data-titulo="Reactivar ruta" data-boton="Sí, reactivar"
+                        th:attr="data-confirmar=|¿Reactivar la ruta ${ruta.codigo}?|,data-accion=@{/admin/rutas/activa/{id}(id=${ruta.id})}">
+                  <i class="bi bi-arrow-counterclockwise"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="7" class="text-center text-secondary">No hay rutas con ese filtro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

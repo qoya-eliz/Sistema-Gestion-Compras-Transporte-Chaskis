@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Detalle de la compra')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+
+<section class="cabecera-pagina">
+  <div class="container">
+    <h1 th:text="|Compra ${venta.codigo}|">Compra CHK202601240001</h1>
+    <p>
+      <th:block th:replace="~{fragmentos/portal :: etiquetaCompra(${estado})}"></th:block>
+      <span class="ms-2 small"
+            th:text="|Comprada el ${T(pe.loschaskis.util.FormatoUtil).fechaHora(venta.fecha)} · ${venta.metodoPago.etiqueta}|">Comprada el 01/01/2026 10:00 · Yape</span>
+    </p>
+  </div>
+</section>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+  <a class="d-inline-block mb-3" th:href="@{${rutaVolver}}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <!-- Tu viaje -->
+      <section class="tarjeta-blanca mb-4">
+        <h2 class="h5">Tu viaje</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4 text-secondary">Ruta</dt>
+          <dd class="col-sm-8" th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</dd>
+          <dt class="col-sm-4 text-secondary">Salida</dt>
+          <dd class="col-sm-8">
+            <span th:if="${estado == 'REPROGRAMADO' and viaje.salidaOriginal != null}" class="text-secondary text-decoration-line-through me-2"
+                  th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.salidaOriginal)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salidaOriginal)}|">Original</span>
+            <strong th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salida)}|">Sáb 24 ene · 17:00</strong>
+            <span class="d-block text-warning-emphasis" th:if="${estado == 'REPROGRAMADO' and viaje.motivoReprogramacion != null}"
+                  th:text="|Motivo: ${viaje.motivoReprogramacion}|">Motivo</span>
+          </dd>
+          <dt class="col-sm-4 text-secondary">Llegada</dt>
+          <dd class="col-sm-8" th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.llegada)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.llegada)}|">Dom 25 ene · 14:00</dd>
+          <dt class="col-sm-4 text-secondary">Terminal de embarque</dt>
+          <dd class="col-sm-8" th:text="|${viaje.ruta.terminalOrigen.nombre}. ${viaje.ruta.terminalOrigen.direccion}|">Terminal</dd>
+          <dt class="col-sm-4 text-secondary">Servicio</dt>
+          <dd class="col-sm-8 mb-0" th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)} · ${viaje.servicio.tipoAsiento} ${viaje.servicio.anguloAsiento}°|">VIP</dd>
+        </dl>
+      </section>
+
+      <!-- Pasajeros -->
+      <section class="tarjeta-blanca mb-4">
+        <h2 class="h5">Pasajeros</h2>
+        <div class="table-responsive">
+          <table class="table align-middle small mb-0">
+            <thead><tr><th>Nombre</th><th>Documento</th><th>Asiento</th><th>Boleto</th><th>Embarque</th></tr></thead>
+            <tbody>
+              <tr th:each="boleto : ${boletos}">
+                <td th:text="|${boleto.nombres} ${boleto.apellidos}|">Nombre</td>
+                <td th:text="|${boleto.tipoDocumento.etiqueta} ${T(pe.loschaskis.controlador.portal.ComprasSesion).enmascararDocumento(boleto.numeroDocumento)}|">DNI •••••678</td>
+                <td th:text="${boleto.numeroAsiento}">7</td>
+                <td class="text-nowrap" th:text="${boleto.codigo}">CHK…-07</td>
+                <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${boleto.estadoEmbarque.name()}, ${boleto.estadoEmbarque.etiqueta})}"></th:block></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pago -->
+      <section class="tarjeta-blanca">
+        <h2 class="h5">Pago</h2>
+        <p class="mb-1" th:if="${comprobante != null}"
+           th:text="|${comprobante.tipo.etiqueta} ${comprobante.serie}-${#numbers.formatInteger(comprobante.numero, 6)}|">Boleta de venta B001-000123</p>
+        <p class="small text-secondary mb-1"
+           th:text="|${venta.cantidadPasajes} × ${T(pe.loschaskis.util.FormatoUtil).soles(boletos[0].precio)} · IGV incluido|">2 × S/ 130.00 · IGV incluido</p>
+        <div class="total-linea"><span>Total pagado</span><span th:text="${T(pe.loschaskis.util.FormatoUtil).soles(venta.total)}">S/ 260.00</span></div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="tarjeta-blanca mb-4">
+        <h2 class="h5">Acciones</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-dorado" th:unless="${yaSalio}" th:href="@{/mis-reservas/{codigo}/pasajes(codigo=${venta.codigo})}">
+            <i class="bi bi-qr-code me-2"></i>Descargar pasajes (PDF con QR)</a>
+          <a class="btn btn-azul" th:if="${comprobante != null}" th:href="@{/mis-reservas/{codigo}/comprobante(codigo=${venta.codigo})}">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Descargar <span th:text="${comprobante.tipo == T(pe.loschaskis.modelo.enumeracion.TipoComprobante).FACTURA ? 'factura' : 'boleta'}">boleta</span></a>
+        </div>
+        <form class="small mt-3" th:action="@{/mis-reservas/{codigo}/reenviar(codigo=${venta.codigo})}" method="post">
+          <button class="btn btn-link p-0 align-baseline" type="submit">Reenviar correo</button>
+          a <strong th:text="${correoEnmascarado}">eli•••••@gmail.com</strong>
+        </form>
+      </section>
+
+      <th:block th:unless="${yaSalio}">
+        <th:block th:replace="~{fragmentos/portal :: antesDeViajar}"></th:block>
+      </th:block>
+
+      <p class="small text-secondary mt-3">Los pasajes no tienen devolución. Si tienes dudas, llama al (01) 615 4444 o acércate al counter de tu terminal.</p>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

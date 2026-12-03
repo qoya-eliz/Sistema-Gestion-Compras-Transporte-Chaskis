@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- Plano de asientos reutilizable: filas de AsientoDto y asientos a la izquierda del pasillo -->
+  <div th:fragment="plano(plano, izquierda)" class="plano-bus">
+    <div class="fila-asientos" th:each="fila : ${plano}">
+      <th:block th:each="asiento, vuelta : ${fila}">
+        <span class="pasillo" th:if="${vuelta.index == izquierda}"></span>
+        <span class="asiento" th:classappend="|asiento-${#strings.toLowerCase(asiento.estado)}|"
+              th:text="${asiento.numero}" th:title="${asiento.pasajero}"></span>
+      </th:block>
+    </div>
+    <div class="leyenda-asientos">
+      <span><i class="asiento asiento-libre"></i>Libre</span>
+      <span><i class="asiento asiento-ocupado"></i>Vendido</span>
+      <span><i class="asiento asiento-reservado"></i>Reservado</span>
+    </div>
+  </div>
+
+  <!-- Plano de embarque: Abordó, Ausente, Pendiente y Libre -->
+  <div th:fragment="planoEmbarque(plano, izquierda)" class="plano-bus">
+    <div class="fila-asientos" th:each="fila : ${plano}">
+      <th:block th:each="asiento, vuelta : ${fila}">
+        <span class="pasillo" th:if="${vuelta.index == izquierda}"></span>
+        <span class="asiento" th:classappend="|asiento-${#strings.toLowerCase(asiento.estado)}|"
+              th:text="${asiento.numero}" th:title="${asiento.pasajero}"></span>
+      </th:block>
+    </div>
+    <div class="leyenda-asientos">
+      <span><i class="asiento asiento-abordo"></i>Abordó</span>
+      <span><i class="asiento asiento-ausente"></i>Ausente</span>
+      <span><i class="asiento asiento-pendiente"></i>Pendiente</span>
+      <span><i class="asiento asiento-libre"></i>Libre</span>
+    </div>
+  </div>
+
+</body>
+</html>

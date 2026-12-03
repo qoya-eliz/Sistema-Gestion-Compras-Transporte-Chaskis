@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/embarque :: cabeza('Salidas del día')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/embarque :: barraSuperior}"></th:block>
+<th:block th:replace="~{fragmentos/embarque :: pestanas}"></th:block>
+
+<main class="container py-3">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <form class="d-flex flex-wrap align-items-center gap-2 mb-3" th:action="@{/embarque}" method="get">
+    <input type="hidden" name="terminal" th:value="${terminalElegido}">
+    <h1 class="h4 mb-0 me-auto" th:text="${esHoy ? 'Salidas de hoy · ' : 'Salidas del '} + ${T(pe.loschaskis.util.FormatoUtil).fechaLarga(fecha.atStartOfDay())}">Salidas de hoy</h1>
+    <label class="visually-hidden" for="fecha">Fecha</label>
+    <input class="form-control w-auto boton-grande" type="date" id="fecha" name="fecha" th:value="${fecha}" required>
+    <button class="btn btn-contorno boton-grande" type="submit"><i class="bi bi-calendar-event me-1"></i>Cambiar fecha</button>
+  </form>
+
+  <p class="text-secondary" th:if="${salidas.isEmpty()}">No hay salidas en este terminal para esa fecha.</p>
+
+  <div class="fila-salida" th:each="salida : ${salidas}"
+       th:with="conteo=${conteos.get(salida.id)}, estado=${@embarqueServicio.estadoEmbarque(salida)},
+                total=${conteo.getOrDefault(T(pe.loschaskis.modelo.enumeracion.EstadoEmbarque).PENDIENTE, 0L) + conteo.getOrDefault(T(pe.loschaskis.modelo.enumeracion.EstadoEmbarque).AUSENTE, 0L) + conteo.getOrDefault(T(pe.loschaskis.modelo.enumeracion.EstadoEmbarque).ABORDO, 0L)},
+                abordaron=${conteo.getOrDefault(T(pe.loschaskis.modelo.enumeracion.EstadoEmbarque).ABORDO, 0L)}">
+    <div class="hora-grande" th:text="${T(pe.loschaskis.util.FormatoUtil).hora(salida.salida)}">17:00</div>
+    <div>
+      <strong th:text="|${salida.ruta.terminalOrigen.ciudad} → ${salida.ruta.terminalDestino.ciudad}|">Lima → Cusco</strong>
+      <span class="badge text-bg-warning ms-1" th:if="${salida.estado.name() == 'REPROGRAMADO'}">Reprogramado</span>
+      <div class="small text-secondary"
+           th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(salida.servicio.nombre)} · ${salida.bus.placa}|">VIP · ABC-123</div>
+      <div class="small"
+           th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreCorto(salida.choferPrincipal.nombres, salida.choferPrincipal.apellidos)} / ${T(pe.loschaskis.util.FormatoUtil).nombreCorto(salida.choferRelevo.nombres, salida.choferRelevo.apellidos)}|">J. Quispe / R. Flores</div>
+    </div>
+    <div>
+      <div class="progress mb-1" style="height: 0.6rem;">
+        <div class="progress-bar bg-success" th:style="|width: ${total == 0 ? 0 : abordaron * 100 / total}%|"></div>
+      </div>
+      <span class="small" th:text="|${abordaron} de ${total} abordaron|">3 de 20 abordaron</span>
+    </div>
+    <div class="text-end">
+      <span class="etiqueta-estado d-inline-block mb-2" th:classappend="|estado-${#strings.toLowerCase(estado)}|"
+            th:text="${estado == 'POR_EMBARCAR' ? 'Por embarcar' : (estado == 'EMBARCANDO' ? 'Embarcando' : 'Salió')}">Por embarcar</span><br>
+      <a class="btn btn-dorado boton-grande" th:href="@{/embarque/salidas/{id}(id=${salida.id})}">Abrir ficha →</a>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

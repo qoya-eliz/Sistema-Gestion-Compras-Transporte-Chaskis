@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/portal :: cabeza('Mi cuenta')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<section class="cabecera-pagina">
+  <div class="container d-flex align-items-center gap-3">
+    <i class="bi bi-person-circle display-5 text-warning"></i>
+    <div>
+      <h1>Mi cuenta</h1>
+      <p th:text="|Hola, ${usuario.nombres.split(' ')[0]}. Gestiona tus reservas y tus datos|">Hola, Elsa. Gestiona tus reservas y tus datos</p>
+    </div>
+  </div>
+</section>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <th:block th:replace="~{fragmentos/portal :: menuCuenta(${seccion})}"></th:block>
+      <p class="small text-secondary mt-3 px-2">¿Necesitas ayuda? <a th:href="@{/preguntas-frecuentes}">Preguntas frecuentes</a> · <a href="/#contacto">Contacto</a></p>
+    </div>
+
+    <div class="col-lg-9">
+      <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link" th:classappend="${pestana == 'proximos'} ? 'active'" th:href="@{/mi-cuenta(pestana='proximos')}">Próximos viajes</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${pestana == 'realizados'} ? 'active'" th:href="@{/mi-cuenta(pestana='realizados')}">Viajes realizados</a></li>
+      </ul>
+
+      <article class="tarjeta-compra-cuenta mb-3 revelar" th:each="tarjeta : ${tarjetas}">
+        <div class="foto">
+          <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('bus-chaskis-frontal.jpg', 1200, 800, 'Bus de Los Chaskis')}"></th:block>
+        </div>
+        <div class="contenido">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <h2 class="h5 mb-1" th:text="|${tarjeta.venta.viaje.ruta.terminalOrigen.ciudad} → ${tarjeta.venta.viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</h2>
+            <th:block th:replace="~{fragmentos/portal :: etiquetaCompra(${tarjeta.estado})}"></th:block>
+          </div>
+          <p class="mb-1" th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(tarjeta.venta.viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(tarjeta.venta.viaje.salida)}|">Sáb 24 ene · 17:00</p>
+          <p class="small text-secondary mb-1">Código <strong th:text="${tarjeta.venta.codigo}">CHK…</strong></p>
+          <p class="small mb-2"
+             th:text="|${tarjeta.venta.cantidadPasajes} ${tarjeta.venta.cantidadPasajes == 1 ? 'pasajero' : 'pasajeros'} · ${tarjeta.venta.cantidadPasajes == 1 ? 'asiento' : 'asientos'} ${tarjeta.asientos} · ${T(pe.loschaskis.util.FormatoUtil).soles(tarjeta.venta.total)}|">2 pasajeros · asientos 7 y 8 · S/ 260.00</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dorado btn-sm" th:if="${pestana == 'proximos'}" th:href="@{/mis-reservas/{codigo}/pasajes(codigo=${tarjeta.venta.codigo})}">
+              <i class="bi bi-qr-code me-1"></i>Descargar pasajes</a>
+            <a class="btn btn-contorno btn-sm" th:href="@{/mis-reservas/{codigo}(codigo=${tarjeta.venta.codigo})}">Ver detalle →</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="sin-resultados" th:if="${tarjetas.isEmpty()}">
+        <i class="bi bi-ticket-perforated display-4 text-secondary"></i>
+        <h2 class="h5 mt-2">Todavía no tienes viajes</h2>
+        <a class="btn btn-dorado mt-2" href="/#inicio">Buscar pasajes</a>
+      </div>
+
+      <th:block th:if="${pagina != null}">
+        <th:block th:replace="~{fragmentos/comunes :: paginacionNumeros(${pagina.totalPages}, ${pagina.number + 1}, '/mi-cuenta', 'pestana=realizados', 'justify-content-center')}"></th:block>
+      </th:block>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

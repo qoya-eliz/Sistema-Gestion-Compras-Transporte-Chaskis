@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Buses')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('buses')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Buses')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/buses/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="servicio">Servicio</label>
+            <select class="form-select" id="servicio" name="servicio">
+              <option value="">Todos</option>
+              <option th:each="s : ${servicios}" th:value="${s.id}" th:selected="${s.id == servicioId}"
+                      th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(s.nombre)}"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="estado">Estado del bus</label>
+            <select class="form-select" id="estado" name="estado">
+              <option value="">Todos</option>
+              <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == estadoElegido}" th:text="${e.etiqueta}"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="activo">Registro</label>
+            <select class="form-select" id="activo" name="activo">
+              <option value="activos" th:selected="${activo == 'activos'}">Activos</option>
+              <option value="inactivos" th:selected="${activo == 'inactivos'}">Inactivos</option>
+              <option value="todos" th:selected="${activo == 'todos'}">Todos</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-3 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/buses}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <small class="text-secondary" th:text="|${pagina.totalElements} buses|"></small>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener"
+             th:href="@{${'/admin/buses/pdf' + (#strings.isEmpty(consulta) ? '' : '?' + consulta)}}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          <a class="btn btn-dorado" th:href="@{/admin/buses/new}"><i class="bi bi-plus-lg me-1"></i>Nuevo bus</a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead>
+            <tr><th>Placa</th><th>Servicio</th><th>Marca y modelo</th><th>Año</th><th>Capacidad</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="bus : ${pagina.content}">
+              <td class="fw-semibold" th:text="${bus.placa}"></td>
+              <td th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(bus.servicio)}"></td>
+              <td th:text="|${bus.marca} ${bus.modelo}|"></td>
+              <td th:text="${bus.anio}"></td>
+              <td th:text="|${bus.capacidad} asientos|"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${bus.estado.name()}, ${bus.estado.etiqueta})}"></th:block></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${bus.activo} ? 'ACTIVO' : 'INACTIVO', ${bus.activo} ? 'Activo' : 'Inactivo')}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/buses/edit/{id}(id=${bus.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${bus.activo}" title="Desactivar"
+                        data-titulo="Desactivar bus" data-boton="Sí, desactivar"
+                        th:attr="data-confirmar=|¿Desactivar el bus ${bus.placa}? Si tiene viajes futuros no se podrá.|,data-accion=@{/admin/buses/borra/{id}(id=${bus.id})}">
+                  <i class="bi bi-slash-circle"></i></button>
+                <button type="button" class="btn btn-contorno btn-sm" th:unless="${bus.activo}" title="Reactivar"
+                        data-titulo="Reactivar bus" data-boton="Sí, reactivar"
+                        th:attr="data-confirmar=|¿Reactivar el bus ${bus.placa}?|,data-accion=@{/admin/buses/activa/{id}(id=${bus.id})}">
+                  <i class="bi bi-arrow-counterclockwise"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="8" class="text-center text-secondary">No hay buses con esos filtros</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

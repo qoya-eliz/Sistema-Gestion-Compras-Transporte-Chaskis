@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/embarque :: cabeza('Ficha de salida')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/embarque :: barraSuperior}"></th:block>
+<th:block th:replace="~{fragmentos/embarque :: pestanas}"></th:block>
+
+<main class="container py-3"
+      th:with="fu=${T(pe.loschaskis.util.FormatoUtil)}">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <!-- Encabezado -->
+  <section class="tarjeta-blanca mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <h1 class="h4 mb-1" th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad} · ${fu.hora(viaje.salida)}|">Lima → Cusco · 17:00</h1>
+        <div class="small text-secondary"
+             th:text="|${fu.nombreServicio(viaje.servicio.nombre)} · Bus ${viaje.bus.placa} · Llegada estimada ${fu.fechaHora(viaje.llegada)}|">VIP</div>
+        <div class="small"
+             th:text="|Chofer principal: ${viaje.choferPrincipal.nombres} ${viaje.choferPrincipal.apellidos} · Relevo: ${viaje.choferRelevo.nombres} ${viaje.choferRelevo.apellidos}|">Choferes</div>
+        <div class="small text-success" th:if="${viaje.salidaReal != null}"
+             th:text="|Salida registrada a las ${fu.hora(viaje.salidaReal)}|">Salida</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-start">
+        <a class="btn btn-contorno boton-grande" th:href="@{/embarque/salidas/{id}/manifiesto(id=${viaje.id})}" target="_blank">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Manifiesto PDF</a>
+        <button class="btn btn-dorado boton-grande" type="button" th:if="${abierto}"
+                th:attr="data-confirmar=|Quedan ${pendiente} pasajeros en Pendiente. Al registrar la salida se marcarán como Ausente. ¿Registrar la salida?|"
+                th:data-accion="@{/embarque/salidas/{id}/salida(id=${viaje.id})}"
+                data-titulo="Registrar salida" data-boton="Sí, registrar">Registrar salida</button>
+        <span class="etiqueta-estado estado-salio" th:if="${estadoEmbarque == 'SALIO'}">Cerrado</span>
+      </div>
+    </div>
+    <div class="contadores-ficha mt-3">
+      <div><strong th:text="${vendidos}">0</strong>Vendidos</div>
+      <div><strong class="text-success" th:text="${abordo}">0</strong>Abordó</div>
+      <div><strong class="text-danger" th:text="${ausente}">0</strong>Ausente</div>
+      <div><strong th:text="${pendiente}">0</strong>Pendiente</div>
+    </div>
+  </section>
+
+  <div class="alert alert-info" th:if="${estadoEmbarque == 'POR_EMBARCAR'}">
+    El embarque se abre 1 hora antes de la salida.</div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <section class="tarjeta-blanca mb-3" th:if="${abierto}">
+        <form th:action="@{/embarque/salidas/{id}/codigo(id=${viaje.id})}" method="post">
+          <label class="form-label fw-semibold" for="codigo">Escanea o escribe el código del boleto</label>
+          <div class="input-group">
+            <input class="form-control boton-grande" id="codigo" name="codigo" autocomplete="off" autofocus>
+            <button class="btn btn-dorado boton-grande" type="submit">Marcar</button>
+          </div>
+        </form>
+      </section>
+      <section class="tarjeta-blanca">
+        <h2 class="h6">Plano del bus</h2>
+        <th:block th:replace="~{fragmentos/asientos :: planoEmbarque(${plano}, ${viaje.servicio.asientosIzquierda})}"></th:block>
+      </section>
+    </div>
+
+    <div class="col-lg-8">
+      <section class="tarjeta-blanca">
+        <ul class="nav nav-pills mb-3">
+          <li class="nav-item" th:each="f : ${ {'todos','pendientes','abordo','ausentes'} }">
+            <a class="nav-link boton-grande d-flex align-items-center" th:classappend="${filtro == f} ? 'active'"
+               th:href="@{/embarque/salidas/{id}(id=${viaje.id}, filtro=${f})}"
+               th:text="${f == 'todos' ? 'Todos' : (f == 'pendientes' ? 'Pendientes' : (f == 'abordo' ? 'Abordó' : 'Ausentes'))}">Todos</a>
+          </li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table align-middle tabla-chaskis mb-0">
+            <thead><tr><th>Asiento</th><th>Pasajero</th><th>Documento</th><th>Estado</th><th>Marcado por</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${boletos}">
+                <td th:text="${b.numeroAsiento}">7</td>
+                <td><span th:text="|${b.nombres} ${b.apellidos}|">Ana Pérez</span><br>
+                    <small class="text-secondary" th:text="${b.codigo}">CHK</small></td>
+                <td th:text="|${b.tipoDocumento.etiqueta} ${b.numeroDocumento}|">DNI</td>
+                <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${b.estadoEmbarque.name()}, ${b.estadoEmbarque.etiqueta})}"></th:block></td>
+                <td>
+                  <span th:if="${b.marcadoEn != null and b.marcadoPor != null}"
+                        th:text="|${fu.nombreCorto(b.marcadoPor.nombres, b.marcadoPor.apellidos)} · ${#temporals.format(b.marcadoEn, 'HH:mm')}|">Rosa Huamán · 16:52</span>
+                  <span th:if="${b.marcadoEn != null and b.marcadoPor == null}"
+                        th:text="|Sistema · ${#temporals.format(b.marcadoEn, 'HH:mm')}|">Sistema</span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <th:block th:if="${abierto}">
+                    <form class="d-inline" th:if="${b.estadoEmbarque.name() == 'PENDIENTE'}"
+                          th:action="@{/embarque/salidas/{id}/marcar(id=${viaje.id})}" method="post">
+                      <input type="hidden" name="boletoId" th:value="${b.id}">
+                      <button class="btn btn-success boton-grande" name="estado" value="ABORDO">Abordó</button>
+                      <button class="btn btn-outline-danger boton-grande" name="estado" value="AUSENTE">Ausente</button>
+                    </form>
+                    <form class="d-inline" th:unless="${b.estadoEmbarque.name() == 'PENDIENTE'}"
+                          th:action="@{/embarque/salidas/{id}/marcar(id=${viaje.id})}" method="post">
+                      <input type="hidden" name="boletoId" th:value="${b.id}">
+                      <button class="btn btn-contorno boton-grande" name="estado" value="PENDIENTE">↺ Deshacer</button>
+                    </form>
+                  </th:block>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>
