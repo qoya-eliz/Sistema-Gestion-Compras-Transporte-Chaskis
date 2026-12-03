@@ -1,0 +1,5 @@
+# mvnw se ejecuta en Linux (Docker): finales de línea LF
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.woff binary
+*.woff2 binary
