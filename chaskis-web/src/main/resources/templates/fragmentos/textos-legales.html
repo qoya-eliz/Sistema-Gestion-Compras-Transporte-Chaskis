@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- Términos y condiciones (página y ventanas modales) -->
+  <div th:fragment="terminos">
+    <h3 class="h5">1. Compra en línea</h3>
+    <p>Los pasajes se compran por este sitio y se pagan al momento de la compra. Cada pasaje es personal y se emite con el documento de identidad del pasajero.</p>
+    <h3 class="h5">2. Sin devolución</h3>
+    <p>Los pasajes no tienen devolución.</p>
+    <h3 class="h5">3. Reprogramación por fuerza mayor</h3>
+    <p>Si por clima u otra causa de fuerza mayor la salida no puede realizarse, el viaje se reprograma. Tu pasaje y tu asiento siguen siendo válidos para la nueva hora y te avisaremos por correo.</p>
+    <h3 class="h5">4. Antes de viajar</h3>
+    <p>Preséntate en el terminal 45 minutos antes de la salida con el documento de identidad original de cada pasajero. El pasajero que no se presenta queda registrado como ausente.</p>
+    <h3 class="h5">5. Equipaje</h3>
+    <p>Cada pasajero puede llevar 20 kg en bodega y 5 kg de equipaje de mano.</p>
+  </div>
+
+  <!-- Política de privacidad -->
+  <div th:fragment="privacidad">
+    <h3 class="h5">Qué datos pedimos</h3>
+    <p>Tu documento de identidad, nombres y apellidos, correo electrónico y celular.</p>
+    <h3 class="h5">Para qué los usamos</h3>
+    <p>Para emitir pasajes y comprobantes y para enviarte avisos del viaje.</p>
+    <h3 class="h5">Validación con RENIEC</h3>
+    <p>Cuando ingresas un DNI, validamos los nombres con RENIEC a través de un servicio externo.</p>
+    <h3 class="h5">Pagos</h3>
+    <p>No guardamos datos de tarjeta ni números de Yape o Plin; solo el método de pago elegido.</p>
+    <h3 class="h5">Cambios en tus datos</h3>
+    <p>Para corregir tus datos, comunícate con nosotros por teléfono o por correo.</p>
+  </div>
+
+  <!-- Ventanas modales con ambos textos -->
+  <th:block th:fragment="modales">
+    <div class="modal fade" id="modal-terminos" tabindex="-1" aria-labelledby="titulo-terminos" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header encabezado-modal">
+            <h2 class="modal-title fs-5" id="titulo-terminos">Términos y condiciones</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body" th:insert="~{fragmentos/textos-legales :: terminos}"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="modal-privacidad" tabindex="-1" aria-labelledby="titulo-privacidad" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header encabezado-modal">
+            <h2 class="modal-title fs-5" id="titulo-privacidad">Política de privacidad</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body" th:insert="~{fragmentos/textos-legales :: privacidad}"></div>
+        </div>
+      </div>
+    </div>
+  </th:block>
+
+</body>
+</html>

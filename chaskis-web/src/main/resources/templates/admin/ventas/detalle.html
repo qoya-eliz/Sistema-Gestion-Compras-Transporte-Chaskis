@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Detalle de la venta')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('ventas')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Detalle de la venta')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <a class="btn btn-contorno" th:href="@{/admin/ventas}"><i class="bi bi-arrow-left me-1"></i>Volver a ventas</a>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener" th:href="@{/admin/ventas/comprobante/{id}(id=${venta.id})}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Comprobante PDF</a>
+          <button type="button" class="btn btn-azul" data-titulo="Reenviar correo" data-boton="Sí, reenviar"
+                  th:attr="data-confirmar=|¿Reenviar el correo a ${venta.correoContacto}? Solo se permite una vez por minuto.|,data-accion=@{/admin/ventas/reenviar/{id}(id=${venta.id}, volver='detalle')}">
+            <i class="bi bi-envelope me-1"></i>Reenviar correo</button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <div class="tarjeta-chaskis p-3 h-100">
+            <h2 class="h6" th:text="|Compra ${venta.codigo}|"></h2>
+            <dl class="row mb-0 small">
+              <dt class="col-5">Fecha</dt><dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(venta.fecha)}"></dd>
+              <dt class="col-5">Viaje</dt>
+              <dd class="col-7" th:text="|${venta.viaje.ruta.codigo} · ${venta.viaje.ruta.terminalOrigen.ciudad} → ${venta.viaje.ruta.terminalDestino.ciudad}, ${T(pe.loschaskis.util.FormatoUtil).fechaHora(venta.viaje.salida)}|"></dd>
+              <dt class="col-5">Medio de pago</dt><dd class="col-7" th:text="${venta.metodoPago.etiqueta}"></dd>
+              <dt class="col-5">Correo de contacto</dt><dd class="col-7" th:text="${venta.correoContacto}"></dd>
+              <dt class="col-5">Celular</dt><dd class="col-7" th:text="${venta.celularContacto}"></dd>
+              <dt class="col-5">Total</dt><dd class="col-7 fw-semibold" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(venta.total)}"></dd>
+            </dl>
+          </div>
+        </div>
+        <div class="col-lg-6" th:if="${comprobante != null}">
+          <div class="tarjeta-chaskis p-3 h-100">
+            <h2 class="h6" th:text="|${comprobante.tipo.etiqueta} ${comprobante.serie}-${#numbers.formatInteger(comprobante.numero, 6)}|"></h2>
+            <dl class="row mb-0 small">
+              <dt class="col-5">Cliente</dt><dd class="col-7" th:text="${comprobante.nombreCliente}"></dd>
+              <dt class="col-5">Documento</dt><dd class="col-7" th:text="|${comprobante.tipoDocumentoCliente} ${comprobante.documentoCliente}|"></dd>
+              <dt class="col-5">Subtotal</dt><dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(comprobante.subtotal)}"></dd>
+              <dt class="col-5">IGV (18 %)</dt><dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(comprobante.igv)}"></dd>
+              <dt class="col-5">Total</dt><dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(comprobante.total)}"></dd>
+              <dt class="col-5">Último correo</dt>
+              <dd class="col-7" th:text="${venta.correoEnviadoEn != null} ? ${T(pe.loschaskis.util.FormatoUtil).fechaHora(venta.correoEnviadoEn)} : 'Aún no enviado'"></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="h6">Pasajeros</h2>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead><tr><th>Boleto</th><th>Asiento</th><th>Pasajero</th><th>Documento</th><th>Precio</th><th>Embarque</th></tr></thead>
+          <tbody>
+            <tr th:each="boleto : ${boletos}">
+              <td th:text="${boleto.codigo}"></td>
+              <td th:text="${boleto.numeroAsiento}"></td>
+              <td th:text="|${boleto.nombres} ${boleto.apellidos}|"></td>
+              <td th:text="|${boleto.tipoDocumento.etiqueta} ${boleto.numeroDocumento}|"></td>
+              <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(boleto.precio)}"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${boleto.estadoEmbarque.name()}, ${boleto.estadoEmbarque.etiqueta})}"></th:block></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

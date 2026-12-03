@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Detalle del viaje')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('viajes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Detalle del viaje')}"></th:block>
+    <main class="contenido-panel">
+      <link rel="stylesheet" th:href="@{/css/asientos.css}">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a class="btn btn-contorno" th:href="@{/admin/viajes}"><i class="bi bi-arrow-left me-1"></i>Volver a viajes</a>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener" th:href="@{/admin/viajes/ficha/{id}(id=${viaje.id})}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Ficha del viaje PDF</a>
+          <a class="btn btn-azul" th:if="${viaje.salidaReal == null and (viaje.estado.name() == 'PROGRAMADO' or viaje.estado.name() == 'REPROGRAMADO')}"
+             th:href="@{/admin/viajes/reprogramar/{id}(id=${viaje.id})}"><i class="bi bi-arrow-repeat me-1"></i>Reprogramar</a>
+          <a class="btn btn-contorno" th:unless="${conPasajes}" th:href="@{/admin/viajes/edit/{id}(id=${viaje.id})}">
+            <i class="bi bi-pencil me-1"></i>Editar</a>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <!-- Datos del viaje -->
+        <div class="col-lg-6">
+          <div class="tarjeta-chaskis p-3 h-100">
+            <h2 class="h6">
+              <span th:text="|${viaje.ruta.codigo} · ${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|"></span>
+              <th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${viaje.estado.name()}, ${viaje.estado.etiqueta})}"></th:block>
+            </h2>
+            <dl class="row mb-0 small">
+              <dt class="col-5">Servicio</dt>
+              <dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)}"></dd>
+              <dt class="col-5">Salida</dt>
+              <dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salida)}"></dd>
+              <dt class="col-5">Llegada</dt>
+              <dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.llegada)}"></dd>
+              <dt class="col-5">Bus</dt>
+              <dd class="col-7" th:text="|${viaje.bus.placa} · ${viaje.bus.marca} ${viaje.bus.modelo}|"></dd>
+              <dt class="col-5">Chofer principal</dt>
+              <dd class="col-7" th:text="|${viaje.choferPrincipal.nombres} ${viaje.choferPrincipal.apellidos}|"></dd>
+              <dt class="col-5">Chofer de relevo</dt>
+              <dd class="col-7" th:text="|${viaje.choferRelevo.nombres} ${viaje.choferRelevo.apellidos}|"></dd>
+              <dt class="col-5">Asientos vendidos</dt>
+              <dd class="col-7" th:text="|${boletos.size()} de ${viaje.servicio.capacidad}|"></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Reprogramación -->
+        <div class="col-lg-6" th:if="${viaje.salidaOriginal != null}">
+          <div class="tarjeta-chaskis p-3 h-100">
+            <h2 class="h6"><i class="bi bi-arrow-repeat me-1"></i>Datos de reprogramación</h2>
+            <dl class="row mb-0 small">
+              <dt class="col-5">Salida original</dt>
+              <dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salidaOriginal)}"></dd>
+              <dt class="col-5">Motivo</dt>
+              <dd class="col-7" th:text="${viaje.motivoReprogramacion}"></dd>
+              <dt class="col-5">Reprogramó</dt>
+              <dd class="col-7" th:text="|${viaje.reprogramadoPor.nombres} ${viaje.reprogramadoPor.apellidos}|"></dd>
+              <dt class="col-5">Fecha del cambio</dt>
+              <dd class="col-7" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.reprogramadoEn)}"></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- Plano de asientos -->
+        <div class="col-lg-5">
+          <div class="tarjeta-chaskis p-3">
+            <h2 class="h6">Plano de asientos</h2>
+            <div class="table-responsive">
+              <th:block th:replace="~{fragmentos/asientos :: plano(${plano}, ${izquierda})}"></th:block>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pasajeros -->
+        <div class="col-lg-7">
+          <div class="tarjeta-chaskis p-3">
+            <h2 class="h6">Pasajeros</h2>
+            <div class="table-responsive">
+              <table class="table table-striped align-middle tabla-chaskis mb-0">
+                <thead><tr><th>Boleto</th><th>Asiento</th><th>Pasajero</th><th>Documento</th><th>Embarque</th></tr></thead>
+                <tbody>
+                  <tr th:each="boleto : ${boletos}">
+                    <td th:text="${boleto.codigo}"></td>
+                    <td th:text="${boleto.numeroAsiento}"></td>
+                    <td th:text="|${boleto.nombres} ${boleto.apellidos}|"></td>
+                    <td th:text="|${boleto.tipoDocumento.etiqueta} ${boleto.numeroDocumento}|"></td>
+                    <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${boleto.estadoEmbarque.name()}, ${boleto.estadoEmbarque.etiqueta})}"></th:block></td>
+                  </tr>
+                  <tr th:if="${boletos.isEmpty()}"><td colspan="5" class="text-center text-secondary">Aún no hay pasajes vendidos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

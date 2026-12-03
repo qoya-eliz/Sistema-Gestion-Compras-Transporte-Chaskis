@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;background:#F6F4EF;font-family:Arial,Helvetica,sans-serif;color:#2B2B2B;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EF;padding:24px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;">
+        <tr><td style="background:#0D1B2A;padding:20px 28px;">
+          <span style="color:#D4AF37;font-size:14px;">Los</span>
+          <span style="color:#D4AF37;font-size:28px;font-weight:bold;font-style:italic;">Chaskis</span>
+        </td></tr>
+        <tr><td style="padding:28px;">
+          <h1 style="font-size:20px;color:#0D1B2A;margin:0 0 12px;">¡Gracias por tu compra!</h1>
+          <p>Tu código de reserva es <strong style="font-size:18px;letter-spacing:1px;" th:text="${venta.codigo}">CHK202601240001</strong>.</p>
+          <table width="100%" cellpadding="6" cellspacing="0" style="font-size:14px;background:#F6F4EF;border-radius:8px;">
+            <tr><td><strong>Ruta</strong></td>
+              <td th:text="|${venta.viaje.ruta.terminalOrigen.ciudad} → ${venta.viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</td></tr>
+            <tr><td><strong>Salida</strong></td>
+              <td th:text="${#temporals.format(venta.viaje.salida, 'dd/MM/yyyy HH:mm')}">24/01/2027 17:00</td></tr>
+            <tr><td><strong>Terminal</strong></td>
+              <td th:text="|${venta.viaje.ruta.terminalOrigen.nombre}. ${venta.viaje.ruta.terminalOrigen.direccion}|">Terminal</td></tr>
+            <tr><td><strong>Servicio</strong></td>
+              <td th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(venta.viaje.servicio.nombre)} · ${venta.viaje.servicio.anguloAsiento}°|">VIP</td></tr>
+          </table>
+          <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin-top:16px;">
+            <tr style="background:#0D1B2A;color:#ffffff;"><th align="left">Asiento</th><th align="left">Pasajero</th><th align="left">Boleto</th></tr>
+            <tr th:each="boleto : ${boletos}" style="border-bottom:1px solid #E4E1D8;">
+              <td th:text="${boleto.numeroAsiento}">1</td>
+              <td th:text="|${boleto.nombres} ${boleto.apellidos}|">Nombre</td>
+              <td th:text="${boleto.codigo}">B-1</td>
+            </tr>
+          </table>
+          <p style="margin-top:16px;">Total pagado: <strong th:text="${T(pe.loschaskis.util.FormatoUtil).soles(venta.total)}">S/ 0.00</strong>
+            · <span th:text="|${comprobante.tipo.etiqueta} ${comprobante.serie}-${#numbers.formatInteger(comprobante.numero, 6)}|">Boleta B001-000001</span></p>
+          <h2 style="font-size:16px;color:#0D1B2A;margin:20px 0 6px;">Antes de viajar</h2>
+          <ol style="padding-left:18px;margin:0;font-size:14px;">
+            <li>Llega al terminal 45 minutos antes de la salida.</li>
+            <li>Lleva el documento original de cada pasajero.</li>
+            <li>Muestra el QR del pasaje, impreso o en el celular.</li>
+          </ol>
+          <p style="font-size:13px;color:#8C8C8C;">Adjuntamos tus pasajes con código QR y tu comprobante en PDF.</p>
+          <p style="text-align:center;margin:24px 0;">
+            <a th:href="${enlace}" style="background:#D4AF37;color:#0D1B2A;text-decoration:none;font-weight:bold;padding:12px 28px;border-radius:24px;">Ver mi compra</a>
+          </p>
+        </td></tr>
+        <tr><td style="background:#0D1B2A;color:#F6F4EF;text-align:center;font-size:12px;padding:14px;">
+          © 2026 Los Chaskis · Conectando caminos, uniendo destinos.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

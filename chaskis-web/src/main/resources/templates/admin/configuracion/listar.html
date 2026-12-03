@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Configuración')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('configuracion')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Configuración')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <!-- Pestañas: cada una carga su propio listado -->
+      <ul class="nav nav-pills mb-3">
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${pestana == 'terminales'} ? 'active'" th:href="@{/admin/configuracion(pestana='terminales')}">Terminales</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${pestana == 'servicios'} ? 'active'" th:href="@{/admin/configuracion(pestana='servicios')}">Servicios</a>
+        </li>
+      </ul>
+
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/configuracion/listar}" method="get">
+        <input type="hidden" name="pestana" th:value="${pestana}">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-4">
+            <label class="form-label" for="activo">Registro</label>
+            <select class="form-select" id="activo" name="activo">
+              <option value="activos" th:selected="${activo == 'activos'}">Activos</option>
+              <option value="inactivos" th:selected="${activo == 'inactivos'}">Inactivos</option>
+              <option value="todos" th:selected="${activo == 'todos'}">Todos</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-8 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/configuracion(pestana=${pestana})}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <small class="text-secondary" th:text="|${pagina.totalElements} registros|"></small>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener"
+             th:href="@{${'/admin/configuracion/pdf?pestana=' + pestana + '&activo=' + activo}}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          <a class="btn btn-dorado" th:if="${pestana == 'terminales'}" th:href="@{/admin/configuracion/terminal/new}">
+            <i class="bi bi-plus-lg me-1"></i>Nueva terminal</a>
+        </div>
+      </div>
+
+      <!-- Terminales -->
+      <div class="table-responsive" th:if="${pestana == 'terminales'}">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead><tr><th>Código</th><th>Nombre</th><th>Ciudad</th><th>Dirección</th><th>Horario</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr th:each="terminal : ${pagina.content}">
+              <td class="fw-semibold" th:text="${terminal.codigo}"></td>
+              <td th:text="${terminal.nombre}"></td>
+              <td th:text="${terminal.ciudad}"></td>
+              <td th:text="${terminal.direccion}"></td>
+              <td th:text="${terminal.horario}"></td>
+              <td th:text="${terminal.telefono}"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${terminal.activo} ? 'ACTIVO' : 'INACTIVO', ${terminal.activo} ? 'Activa' : 'Inactiva')}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/configuracion/terminal/edit/{id}(id=${terminal.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${terminal.activo}" title="Desactivar"
+                        data-titulo="Desactivar terminal" data-boton="Sí, desactivar"
+                        th:attr="data-confirmar=|¿Desactivar la terminal ${terminal.nombre}?|,data-accion=@{/admin/configuracion/terminal/borra/{id}(id=${terminal.id})}">
+                  <i class="bi bi-slash-circle"></i></button>
+                <button type="button" class="btn btn-contorno btn-sm" th:unless="${terminal.activo}" title="Reactivar"
+                        data-titulo="Reactivar terminal" data-boton="Sí, reactivar"
+                        th:attr="data-confirmar=|¿Reactivar la terminal ${terminal.nombre}?|,data-accion=@{/admin/configuracion/terminal/activa/{id}(id=${terminal.id})}">
+                  <i class="bi bi-arrow-counterclockwise"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="8" class="text-center text-secondary">No hay terminales con ese filtro</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Servicios -->
+      <div class="table-responsive" th:if="${pestana == 'servicios'}">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead><tr><th>Servicio</th><th>Asiento</th><th>Distribución</th><th>Capacidad</th><th>Incluye</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr th:each="servicio : ${pagina.content}">
+              <td class="fw-semibold" th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicio.nombre)}"></td>
+              <td th:text="|${servicio.tipoAsiento} · ${servicio.anguloAsiento}°|"></td>
+              <td th:text="|${servicio.filas} filas · ${servicio.asientosIzquierda} + ${servicio.asientosDerecha}|"></td>
+              <td th:text="|${servicio.capacidad} asientos|"></td>
+              <td th:text="${servicio.incluye}"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${servicio.activo} ? 'ACTIVO' : 'INACTIVO', ${servicio.activo} ? 'Activo' : 'Inactivo')}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/configuracion/servicio/edit/{id}(id=${servicio.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${servicio.activo}" title="Desactivar" th:with="nombreServicio=${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicio.nombre)}"
+                        data-titulo="Desactivar servicio" data-boton="Sí, desactivar"
+                        th:attr="data-confirmar=|¿Desactivar el servicio ${nombreServicio}?|,data-accion=@{/admin/configuracion/servicio/borra/{id}(id=${servicio.id})}">
+                  <i class="bi bi-slash-circle"></i></button>
+                <button type="button" class="btn btn-contorno btn-sm" th:unless="${servicio.activo}" title="Reactivar" th:with="nombreServicio=${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicio.nombre)}"
+                        data-titulo="Reactivar servicio" data-boton="Sí, reactivar"
+                        th:attr="data-confirmar=|¿Reactivar el servicio ${nombreServicio}?|,data-accion=@{/admin/configuracion/servicio/activa/{id}(id=${servicio.id})}">
+                  <i class="bi bi-arrow-counterclockwise"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="7" class="text-center text-secondary">No hay servicios con ese filtro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

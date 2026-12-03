@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/portal :: cabeza('Mis reservas')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: cabeceraPagina('Mis reservas', 'Consulta tu compra con el código de reserva y el documento de uno de los pasajeros')}"></th:block>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <div class="aviso-cuenta" sec:authorize="hasRole('CLIENTE')">
+    <i class="bi bi-person-check me-1"></i>Ves todas tus compras en <a class="fw-semibold" th:href="@{/mi-cuenta}">Mi cuenta</a>.
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <form class="tarjeta-blanca" th:action="@{/mis-reservas}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="codigo">Código de reserva</label>
+          <input class="form-control" id="codigo" name="codigo" th:value="${codigo}" maxlength="30"
+                 placeholder="CHK202601240001" autocomplete="off" required>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-5">
+            <label class="form-label" for="tipoDocumento">Tipo de documento</label>
+            <select class="form-select" id="tipoDocumento" name="tipoDocumento">
+              <option th:each="tipo : ${tiposDocumento}" th:value="${tipo}" th:text="${tipo.etiqueta}"
+                      th:selected="${tipo == tipoElegido}"></option>
+            </select>
+          </div>
+          <div class="col-sm-7">
+            <label class="form-label" for="numeroDocumento">Número de documento</label>
+            <input class="form-control" id="numeroDocumento" name="numeroDocumento" th:value="${numeroDocumento}"
+                   maxlength="12" autocomplete="off" required>
+          </div>
+        </div>
+        <button class="btn btn-dorado w-100" type="submit"><i class="bi bi-search me-2"></i>Buscar mi compra</button>
+        <p class="small text-secondary mt-3 mb-0">¿Dónde está mi código? En el correo de confirmación y en tu pasaje PDF.</p>
+      </form>
+
+      <div class="sin-resultados mt-4" th:if="${noEncontrado}">
+        <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('sin-resultados.png', 600, 400, 'Sin resultados')}"></th:block>
+        <p class="mb-0">No encontramos una compra con esos datos. Revisa el código y el documento.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

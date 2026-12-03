@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Reportes')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('reportes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Reportes')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <!-- Rango de fechas -->
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/reportes/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="desde">Desde</label>
+            <input class="form-control" type="date" id="desde" name="desde" th:value="${desde}" required>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="hasta">Hasta</label>
+            <input class="form-control" type="date" id="hasta" name="hasta" th:value="${hasta}" required>
+          </div>
+          <div class="col-12 col-lg-6 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Generar</button>
+            <a class="btn btn-contorno" target="_blank" rel="noopener"
+               th:href="@{/admin/reportes/pdf(desde=${desde}, hasta=${hasta})}">
+              <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="row g-3 mb-4">
+        <div class="col-4"><div class="tarjeta-chaskis indicador"><div class="titulo">Ventas</div><div class="valor" th:text="${totalVentas}">0</div></div></div>
+        <div class="col-4"><div class="tarjeta-chaskis indicador"><div class="titulo">Pasajes vendidos</div><div class="valor" th:text="${totalPasajes}">0</div></div></div>
+        <div class="col-4"><div class="tarjeta-chaskis indicador"><div class="titulo">Ingresos</div><div class="valor" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(totalIngresos)}">S/ 0.00</div></div></div>
+      </div>
+
+      <!-- 1. Ventas por día -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">1. Ventas por día</h2>
+        <div class="grafico-alto"><canvas id="grafico-dias"></canvas></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>Fecha</th><th>Ventas</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr th:each="fila : ${ventasPorDia}">
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).fecha(fila.fecha)}"></td>
+                <td th:text="${fila.ventas}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(fila.total)}"></td>
+              </tr>
+              <tr th:if="${ventasPorDia.isEmpty()}"><td colspan="3" class="text-center text-secondary">Sin ventas en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Ingresos por ruta -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">2. Ingresos por ruta</h2>
+        <div class="grafico-alto"><canvas id="grafico-rutas"></canvas></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>Ruta</th><th>Pasajes</th><th>Ingresos</th></tr></thead>
+            <tbody>
+              <tr th:each="fila : ${ingresosPorRuta}">
+                <td th:text="${fila.ruta}"></td>
+                <td th:text="${fila.pasajes}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(fila.ingresos)}"></td>
+              </tr>
+              <tr th:if="${ingresosPorRuta.isEmpty()}"><td colspan="3" class="text-center text-secondary">Sin datos en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Medios de pago -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">3. Medios de pago</h2>
+        <div class="grafico-alto"><canvas id="grafico-pagos"></canvas></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>Medio</th><th>Ventas</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr th:each="fila : ${mediosDePago}">
+                <td th:text="${fila.metodo.etiqueta}"></td>
+                <td th:text="${fila.ventas}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(fila.total)}"></td>
+              </tr>
+              <tr th:if="${mediosDePago.isEmpty()}"><td colspan="3" class="text-center text-secondary">Sin datos en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Ocupación por servicio -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">4. Ocupación por servicio</h2>
+        <div class="grafico-alto"><canvas id="grafico-ocupacion"></canvas></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>Servicio</th><th>Viajes</th><th>Asientos ofrecidos</th><th>Vendidos</th></tr></thead>
+            <tbody>
+              <tr th:each="fila : ${ocupacion}">
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(fila.servicio)}"></td>
+                <td th:text="${fila.viajes}"></td>
+                <td th:text="${fila.ofrecidos}"></td>
+                <td th:text="${fila.vendidos}"></td>
+              </tr>
+              <tr th:if="${ocupacion.isEmpty()}"><td colspan="4" class="text-center text-secondary">Sin viajes en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Rutas más vendidas -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">5. Rutas más vendidas</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>#</th><th>Ruta</th><th>Pasajes</th><th>Ingresos</th></tr></thead>
+            <tbody>
+              <tr th:each="fila, vuelta : ${rutasMasVendidas}">
+                <td th:text="${vuelta.count}"></td>
+                <td th:text="${fila.ruta}"></td>
+                <td th:text="${fila.pasajes}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(fila.ingresos)}"></td>
+              </tr>
+              <tr th:if="${rutasMasVendidas.isEmpty()}"><td colspan="4" class="text-center text-secondary">Sin datos en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Pasajes vendidos por fecha (procedimiento almacenado) -->
+      <section class="tarjeta-chaskis p-3 mb-4">
+        <h2 class="h6">6. Pasajes vendidos por fecha</h2>
+        <div class="grafico-alto"><canvas id="grafico-fechas"></canvas></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped mb-0">
+            <thead><tr><th>Fecha</th><th>Pasajes</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr th:each="fila : ${pasajesPorFecha}">
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).fecha(fila.fecha)}"></td>
+                <td th:text="${fila.pasajes}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).soles(fila.total)}"></td>
+              </tr>
+              <tr th:if="${pasajesPorFecha.isEmpty()}"><td colspan="3" class="text-center text-secondary">Sin ventas en el rango</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
+<script th:src="@{/js/graficos.js}"></script>
+<script th:inline="javascript">
+  // Datos enviados desde el controlador
+  var diasEtiquetas = /*[[${diasEtiquetas}]]*/ [];
+  var diasIngresos = /*[[${diasIngresos}]]*/ [];
+  var rutasEtiquetas = /*[[${rutasEtiquetas}]]*/ [];
+  var rutasIngresos = /*[[${rutasIngresos}]]*/ [];
+  var pagoEtiquetas = /*[[${pagoEtiquetas}]]*/ [];
+  var pagoTotales = /*[[${pagoTotales}]]*/ [];
+  var ocupacionEtiquetas = /*[[${ocupacionEtiquetas}]]*/ [];
+  var ocupacionPorcentajes = /*[[${ocupacionPorcentajes}]]*/ [];
+  var fechasEtiquetas = /*[[${fechasEtiquetas}]]*/ [];
+  var fechasPasajes = /*[[${fechasPasajes}]]*/ [];
+
+  graficoLinea('grafico-dias', diasEtiquetas, diasIngresos, 'Ingresos (S/)');
+  graficoBarras('grafico-rutas', rutasEtiquetas, rutasIngresos, 'Ingresos (S/)', true);
+  graficoDona('grafico-pagos', pagoEtiquetas, pagoTotales);
+  graficoBarras('grafico-ocupacion', ocupacionEtiquetas, ocupacionPorcentajes, 'Ocupación (%)', false, 100);
+  graficoBarras('grafico-fechas', fechasEtiquetas, fechasPasajes, 'Pasajes', false);
+</script>
+</body>
+</html>

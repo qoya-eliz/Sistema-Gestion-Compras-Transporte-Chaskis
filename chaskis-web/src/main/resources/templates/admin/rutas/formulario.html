@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Ruta')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('rutas')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior(${formulario.id == null} ? 'Nueva ruta' : 'Editar ruta')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/rutas/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="origenId">Terminal de origen</label>
+            <select class="form-select" id="origenId" th:field="*{origenId}" th:errorclass="is-invalid" th:disabled="${conViajes}" required>
+              <option value="">Elige el origen</option>
+              <option th:each="t : ${terminales}" th:value="${t.id}" th:text="|${t.ciudad} · ${t.nombre}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{origenId}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="destinoId">Terminal de destino</label>
+            <select class="form-select" id="destinoId" th:field="*{destinoId}" th:errorclass="is-invalid" th:disabled="${conViajes}" required>
+              <option value="">Elige el destino</option>
+              <option th:each="t : ${terminales}" th:value="${t.id}" th:text="|${t.ciudad} · ${t.nombre}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{destinoId}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="distanciaKm">Distancia (km)</label>
+            <input class="form-control" type="number" id="distanciaKm" th:field="*{distanciaKm}" th:errorclass="is-invalid" min="1" required>
+            <div class="invalid-feedback" th:errors="*{distanciaKm}"></div>
+          </div>
+        </div>
+        <p class="form-text mt-2" th:if="${conViajes}">La ruta ya tiene viajes: el origen y el destino no se pueden cambiar.</p>
+        <!-- Los campos deshabilitados no se envían: se repiten ocultos -->
+        <input type="hidden" th:if="${conViajes}" name="origenId" th:value="*{origenId}">
+        <input type="hidden" th:if="${conViajes}" name="destinoId" th:value="*{destinoId}">
+
+        <h2 class="h6 mt-4">Precio y duración por servicio</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Servicio</th><th>Precio (S/)</th><th>Horas</th><th>Minutos</th></tr></thead>
+            <tbody>
+              <tr th:each="tarifa, vuelta : *{tarifas}">
+                <td>
+                  <input type="hidden" th:field="*{tarifas[__${vuelta.index}__].servicioId}">
+                  <span th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicios[vuelta.index].nombre)}"></span>
+                </td>
+                <td>
+                  <input class="form-control" type="number" step="0.01" min="0.01" th:field="*{tarifas[__${vuelta.index}__].precio}"
+                         th:errorclass="is-invalid" required>
+                  <div class="invalid-feedback" th:errors="*{tarifas[__${vuelta.index}__].precio}"></div>
+                </td>
+                <td>
+                  <input class="form-control" type="number" min="0" max="72" th:field="*{tarifas[__${vuelta.index}__].horas}"
+                         th:errorclass="is-invalid" required>
+                  <div class="invalid-feedback" th:errors="*{tarifas[__${vuelta.index}__].horas}"></div>
+                </td>
+                <td>
+                  <input class="form-control" type="number" min="0" max="59" th:field="*{tarifas[__${vuelta.index}__].minutos}"
+                         th:errorclass="is-invalid" required>
+                  <div class="invalid-feedback" th:errors="*{tarifas[__${vuelta.index}__].minutos}"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/rutas}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

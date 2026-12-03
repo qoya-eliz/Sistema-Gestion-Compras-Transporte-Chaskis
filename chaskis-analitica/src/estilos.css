@@ -1,0 +1,240 @@
+/* Marca Los Chaskis: azul #0D1B2A, dorado #D4AF37, perla #F6F4EF, carbón #2B2B2B, gris #8C8C8C */
+:root {
+  --azul-profundo: #0d1b2a;
+  --dorado-andino: #d4af37;
+  --blanco-perla: #f6f4ef;
+  --carbon: #2b2b2b;
+  --gris-plata: #8c8c8c;
+  --bs-body-bg: var(--blanco-perla);
+  --bs-body-color: var(--carbon);
+  --bs-body-font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  color: var(--azul-profundo);
+}
+
+/* Barra superior */
+.barra-marca {
+  background: linear-gradient(135deg, #0d1b2a, #16293f);
+  padding: 0.6rem 0;
+}
+
+.barra-marca .nav-link {
+  color: rgba(255, 255, 255, 0.78);
+  border-radius: 2rem;
+  padding: 0.4rem 1rem;
+  margin-right: 0.25rem;
+}
+
+.barra-marca .nav-link:hover,
+.barra-marca .nav-link.active {
+  color: var(--azul-profundo);
+  background: var(--dorado-andino);
+}
+
+.boton-menu {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.usuario-barra {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+}
+
+.subtitulo-marca {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  padding-left: 0.6rem;
+}
+
+.logo-texto {
+  font-family: 'Poppins', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  color: var(--dorado-andino);
+}
+
+.logo-los {
+  font-size: 0.75em;
+}
+
+.logo-chaskis {
+  font-size: 1.4em;
+}
+
+/* Botones */
+.btn-dorado {
+  background: var(--dorado-andino);
+  border-color: var(--dorado-andino);
+  color: var(--azul-profundo);
+  font-weight: 600;
+  border-radius: 2rem;
+  padding-inline: 1.25rem;
+}
+
+.btn-dorado:hover,
+.btn-dorado:focus {
+  background: #c29f2a;
+  border-color: #c29f2a;
+  color: var(--azul-profundo);
+}
+
+.btn-azul {
+  background: var(--azul-profundo);
+  border-color: var(--azul-profundo);
+  color: #fff;
+  border-radius: 2rem;
+  padding-inline: 1.25rem;
+}
+
+.btn-azul:hover {
+  background: #16293f;
+  color: #fff;
+}
+
+.btn-contorno {
+  border: 1px solid var(--azul-profundo);
+  color: var(--azul-profundo);
+  background: transparent;
+  border-radius: 2rem;
+}
+
+.btn-contorno:hover {
+  background: var(--azul-profundo);
+  color: #fff;
+}
+
+.btn-outline-danger {
+  border-radius: 2rem;
+}
+
+/* Tarjetas */
+.tarjeta-panel {
+  background: #fff;
+  border-radius: 1.1rem;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 2px 10px rgba(13, 27, 42, 0.07);
+  height: 100%;
+}
+
+.tarjeta-indicador {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 1.1rem;
+  padding: 1rem 1.25rem;
+  border-left: 5px solid var(--dorado-andino);
+  box-shadow: 0 2px 10px rgba(13, 27, 42, 0.07);
+  height: 100%;
+}
+
+.titulo-indicador {
+  color: var(--gris-plata);
+  font-size: 0.85rem;
+}
+
+.valor-indicador {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.7rem;
+  color: var(--azul-profundo);
+}
+
+.detalle-indicador {
+  font-size: 0.8rem;
+  color: var(--gris-plata);
+}
+
+.contenedor-grafico {
+  position: relative;
+  height: 280px;
+}
+
+/* Filtros */
+.filtro-fechas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+/* Tablas */
+.tabla-marca thead th {
+  background: var(--azul-profundo);
+  color: #fff;
+  font-weight: 500;
+  border: 0;
+  white-space: nowrap;
+}
+
+.fila-inactiva td {
+  color: var(--gris-plata);
+  background: #f3f3f3;
+}
+
+/* Ventanas */
+.encabezado-modal {
+  background: var(--azul-profundo);
+  color: #fff;
+}
+
+.encabezado-modal .modal-title {
+  color: #fff;
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 1.1rem;
+  overflow: hidden;
+}
+
+/* Ingreso */
+.pantalla-ingreso {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.22), transparent 45%),
+    linear-gradient(135deg, #0d1b2a, #16293f);
+}
+
+.tarjeta-ingreso {
+  width: 100%;
+  max-width: 26rem;
+  background: #fff;
+  border-radius: 1.4rem;
+  padding: 2rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.tarjeta-ingreso .logo-texto {
+  background: var(--azul-profundo);
+  padding: 0.4rem 1.2rem;
+  border-radius: 0.8rem;
+  display: inline-block;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--dorado-andino);
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+}
+
+@media (max-width: 575px) {
+  .tarjeta-panel {
+    padding: 1rem;
+  }
+
+  .valor-indicador {
+    font-size: 1.3rem;
+  }
+
+  .filtro-fechas > div {
+    flex: 1 1 8rem;
+  }
+}

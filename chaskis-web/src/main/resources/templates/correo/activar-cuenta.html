@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;background:#F6F4EF;font-family:Arial,Helvetica,sans-serif;color:#2B2B2B;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EF;padding:24px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;">
+        <tr><td style="background:#0D1B2A;padding:20px 28px;">
+          <span style="color:#D4AF37;font-size:14px;">Los</span>
+          <span style="color:#D4AF37;font-size:28px;font-weight:bold;font-style:italic;">Chaskis</span>
+        </td></tr>
+        <tr><td style="padding:28px;">
+          <h1 style="font-size:20px;color:#0D1B2A;margin:0 0 12px;">Hola, <span th:text="${nombre}">Elsa</span></h1>
+          <p>Te crearon una cuenta en el panel de Los Chaskis. Para activarla, crea tu contraseña.</p>
+          <p style="text-align:center;margin:28px 0;">
+            <a th:href="${enlace}" style="background:#D4AF37;color:#0D1B2A;text-decoration:none;font-weight:bold;padding:12px 28px;border-radius:24px;">Crear mi contraseña</a>
+          </p>
+          <p style="font-size:13px;color:#8C8C8C;">El enlace vence en 48 horas y sirve una sola vez.</p>
+        </td></tr>
+        <tr><td style="background:#0D1B2A;color:#F6F4EF;text-align:center;font-size:12px;padding:14px;">
+          © 2026 Los Chaskis · Conectando caminos, uniendo destinos.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

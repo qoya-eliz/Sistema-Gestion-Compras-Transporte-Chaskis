@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Usuarios y roles')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('usuarios')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Usuarios y roles')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" th:classappend="${pestana != 'clientes'} ? 'active'" data-bs-toggle="pill"
+                    data-bs-target="#pestana-personal" type="button" role="tab">Personal</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" th:classappend="${pestana == 'clientes'} ? 'active'" data-bs-toggle="pill"
+                    data-bs-target="#pestana-clientes" type="button" role="tab">Clientes</button>
+          </li>
+        </ul>
+        <a class="btn btn-dorado" th:href="@{/admin/usuarios/new}"><i class="bi bi-plus-lg me-1"></i>Nuevo usuario</a>
+      </div>
+
+      <div class="tab-content">
+        <!-- Personal -->
+        <div class="tab-pane fade" th:classappend="${pestana != 'clientes'} ? 'show active'" id="pestana-personal">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado">
+              <a class="btn btn-contorno" th:classappend="${estado == 'activos'} ? 'active'" th:href="@{/admin/usuarios(pestana='personal', estado='activos')}">Activos</a>
+              <a class="btn btn-contorno" th:classappend="${estado == 'inactivos'} ? 'active'" th:href="@{/admin/usuarios(pestana='personal', estado='inactivos')}">Inactivos</a>
+              <a class="btn btn-contorno" th:classappend="${estado == 'todos'} ? 'active'" th:href="@{/admin/usuarios(pestana='personal', estado='todos')}">Todos</a>
+            </div>
+            <a class="btn btn-contorno btn-sm" target="_blank" rel="noopener"
+               th:href="@{/admin/usuarios/pdf(pestana='personal', estado=${estado})}"><i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped align-middle tabla-chaskis">
+              <thead>
+                <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="usuario : ${personal}">
+                  <td th:text="|${usuario.nombres} ${usuario.apellidos}|"></td>
+                  <td th:text="${usuario.correo}"></td>
+                  <td th:text="${usuario.rol.etiqueta}"></td>
+                  <td>
+                    <span th:if="${usuario.ultimoAcceso != null}"
+                          th:text="${#temporals.format(usuario.ultimoAcceso, 'dd/MM/yyyy HH:mm')}"></span>
+                    <span class="text-secondary" th:if="${usuario.ultimoAcceso == null}"
+                          th:text="${usuario.contrasena == null} ? 'Pendiente de activar' : 'Sin ingresos'"></span>
+                  </td>
+                  <td>
+                    <th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${usuario.activo} ? 'ACTIVO' : 'INACTIVO', ${usuario.activo} ? 'Activo' : 'Inactivo')}"></th:block>
+                  </td>
+                  <td class="text-nowrap">
+                    <a class="btn btn-contorno btn-sm" th:href="@{/admin/usuarios/edit/{id}(id=${usuario.id})}">
+                      <i class="bi bi-pencil me-1"></i>Editar
+                    </a>
+                    <button type="button" class="btn btn-contorno btn-sm" th:if="${usuario.activo and usuario.id != idActual}"
+                            data-titulo="Desactivar usuario" data-boton="Sí, desactivar"
+                            th:attr="data-confirmar=|¿Desactivar a ${usuario.nombres} ${usuario.apellidos}? Podrás reactivarlo después.|,data-accion=@{/admin/usuarios/desactivar/{id}(id=${usuario.id}, pestana='personal')}">
+                      <i class="bi bi-person-x me-1"></i>Desactivar
+                    </button>
+                    <button type="button" class="btn btn-contorno btn-sm" th:unless="${usuario.activo}"
+                            data-titulo="Reactivar usuario" data-boton="Sí, reactivar"
+                            th:attr="data-confirmar=|¿Reactivar a ${usuario.nombres} ${usuario.apellidos}?|,data-accion=@{/admin/usuarios/reactivar/{id}(id=${usuario.id}, pestana='personal')}">
+                      <i class="bi bi-person-check me-1"></i>Reactivar
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <nav th:if="${totalPaginasPersonal > 1}" aria-label="Páginas">
+            <ul class="pagination pagination-sm justify-content-end">
+              <li class="page-item" th:each="n : ${#numbers.sequence(1, totalPaginasPersonal)}" th:classappend="${n == paginaPersonal} ? 'active'">
+                <a class="page-link" th:href="@{/admin/usuarios(pestana='personal', estado=${estado}, pagina=${n})}" th:text="${n}"></a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <!-- Clientes: solo ver y activar o desactivar -->
+        <div class="tab-pane fade" th:classappend="${pestana == 'clientes'} ? 'show active'" id="pestana-clientes">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado">
+              <a class="btn btn-contorno" th:classappend="${estado == 'activos'} ? 'active'" th:href="@{/admin/usuarios(pestana='clientes', estado='activos')}">Activos</a>
+              <a class="btn btn-contorno" th:classappend="${estado == 'inactivos'} ? 'active'" th:href="@{/admin/usuarios(pestana='clientes', estado='inactivos')}">Inactivos</a>
+              <a class="btn btn-contorno" th:classappend="${estado == 'todos'} ? 'active'" th:href="@{/admin/usuarios(pestana='clientes', estado='todos')}">Todos</a>
+            </div>
+            <a class="btn btn-contorno btn-sm" target="_blank" rel="noopener"
+               th:href="@{/admin/usuarios/pdf(pestana='clientes', estado=${estado})}"><i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped align-middle tabla-chaskis">
+              <thead>
+                <tr><th>Nombre</th><th>Correo</th><th>Documento</th><th>Celular</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="cliente : ${clientes}">
+                  <td th:text="|${cliente.nombres} ${cliente.apellidos}|"></td>
+                  <td th:text="${cliente.correo}"></td>
+                  <td th:text="|${cliente.tipoDocumento.etiqueta} ${cliente.numeroDocumento}|"></td>
+                  <td th:text="${cliente.celular}"></td>
+                  <td>
+                    <span th:if="${cliente.ultimoAcceso != null}"
+                          th:text="${#temporals.format(cliente.ultimoAcceso, 'dd/MM/yyyy HH:mm')}"></span>
+                    <span class="text-secondary" th:if="${cliente.ultimoAcceso == null}">Sin ingresos</span>
+                  </td>
+                  <td>
+                    <th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${cliente.activo} ? 'ACTIVO' : 'INACTIVO', ${cliente.activo} ? 'Activo' : 'Inactivo')}"></th:block>
+                  </td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-contorno btn-sm" th:if="${cliente.activo}"
+                            data-titulo="Desactivar cliente" data-boton="Sí, desactivar"
+                            th:attr="data-confirmar=|¿Desactivar la cuenta de ${cliente.nombres} ${cliente.apellidos}?|,data-accion=@{/admin/usuarios/desactivar/{id}(id=${cliente.id}, pestana='clientes')}">
+                      <i class="bi bi-person-x me-1"></i>Desactivar
+                    </button>
+                    <button type="button" class="btn btn-contorno btn-sm" th:unless="${cliente.activo}"
+                            data-titulo="Reactivar cliente" data-boton="Sí, reactivar"
+                            th:attr="data-confirmar=|¿Reactivar la cuenta de ${cliente.nombres} ${cliente.apellidos}?|,data-accion=@{/admin/usuarios/reactivar/{id}(id=${cliente.id}, pestana='clientes')}">
+                      <i class="bi bi-person-check me-1"></i>Reactivar
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <nav th:if="${totalPaginasClientes > 1}" aria-label="Páginas">
+            <ul class="pagination pagination-sm justify-content-end">
+              <li class="page-item" th:each="n : ${#numbers.sequence(1, totalPaginasClientes)}" th:classappend="${n == paginaClientes} ? 'active'">
+                <a class="page-link" th:href="@{/admin/usuarios(pestana='clientes', estado=${estado}, pagina=${n})}" th:text="${n}"></a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

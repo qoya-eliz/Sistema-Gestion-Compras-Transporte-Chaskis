@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Política de privacidad')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: cabeceraPagina('Política de privacidad', null)}"></th:block>
+<main class="container py-4">
+  <div class="pagina-texto" th:insert="~{fragmentos/textos-legales :: privacidad}"></div>
+</main>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

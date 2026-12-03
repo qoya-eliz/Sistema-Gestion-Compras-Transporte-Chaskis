@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;background:#F6F4EF;font-family:Arial,Helvetica,sans-serif;color:#2B2B2B;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EF;padding:24px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;">
+        <tr><td style="background:#0D1B2A;padding:20px 28px;">
+          <span style="color:#D4AF37;font-size:14px;">Los</span>
+          <span style="color:#D4AF37;font-size:28px;font-weight:bold;font-style:italic;">Chaskis</span>
+        </td></tr>
+        <tr><td style="padding:28px;">
+          <h1 style="font-size:20px;color:#0D1B2A;margin:0 0 12px;">Mensaje desde la web</h1>
+          <p><strong>Nombre:</strong> <span th:text="${nombre}">Nombre</span></p>
+          <p><strong>Correo:</strong> <span th:text="${correo}">correo@ejemplo.com</span></p>
+          <p><strong>Asunto:</strong> <span th:text="${asunto}">Asunto</span></p>
+          <p style="white-space:pre-line;" th:text="${mensaje}">Mensaje</p>
+          <p style="font-size:13px;color:#8C8C8C;">Al responder este correo, tu respuesta le llega al cliente.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

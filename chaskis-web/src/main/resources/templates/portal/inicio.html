@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Viaja más lejos')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+
+<main>
+  <!-- Portada y buscador -->
+  <section id="inicio" class="portada">
+    <div class="container position-relative">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <p class="text-uppercase fw-semibold mb-2" style="letter-spacing: .12em; color: var(--dorado-andino);">
+            <i class="bi bi-geo-alt me-1"></i>Lima · Cusco · Arequipa
+          </p>
+          <h1 class="mb-3">Viaja más lejos, <span>con Los Chaskis</span></h1>
+          <p class="lema mb-0">Conectando caminos, uniendo destinos.</p>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+          <div class="bus-portada">
+            <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('bus-chaskis-lateral.png', 1200, 500, 'Bus de Los Chaskis')}"></th:block>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Cumbres de la portada -->
+    <svg class="cumbres" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 L0 78 L140 30 L230 70 L360 8 L520 82 L640 40 L780 90 L930 20 L1080 76 L1210 36 L1330 74 L1440 28 L1440 120 Z"
+            fill="#F6F4EF"/>
+      <path d="M0 78 L140 30 L230 70 L360 8 L520 82 L640 40 L780 90 L930 20 L1080 76 L1210 36 L1330 74 L1440 28"
+            fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.8"/>
+    </svg>
+  </section>
+
+  <div class="container">
+    <!-- Buscador flotante -->
+    <form class="buscador-flotante revelar" th:action="@{/viajes}" method="get" id="formulario-busqueda" novalidate>
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="origen"><i class="bi bi-geo-alt me-1"></i>Desde</label>
+          <select class="form-select" id="origen" name="origen" required>
+            <option value="">Elige el origen</option>
+            <option th:each="terminal : ${terminales}" th:value="${terminal.codigo}" th:text="${terminal.ciudad}"
+                    th:selected="${terminal.codigo == origenElegido}"></option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="destino"><i class="bi bi-flag me-1"></i>Hasta</label>
+          <select class="form-select" id="destino" name="destino" required>
+            <option value="">Elige el destino</option>
+            <option th:each="terminal : ${terminales}" th:value="${terminal.codigo}" th:text="${terminal.ciudad}"
+                    th:selected="${terminal.codigo == destinoElegido}"></option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="fecha"><i class="bi bi-calendar3 me-1"></i>Fecha de ida</label>
+          <input class="form-control" type="date" id="fecha" name="fecha" th:min="${hoy}"
+                 th:value="${fechaElegida}" required>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <button class="btn btn-dorado w-100 py-2" type="submit"><i class="bi bi-search me-2"></i>Buscar pasajes</button>
+        </div>
+      </div>
+      <div class="text-danger small mt-2" id="error-busqueda" role="alert"></div>
+    </form>
+
+    <!-- Franja de valores -->
+    <div class="franja-valores revelar">
+      <div class="valor"><i class="bi bi-shield-check"></i><span>Seguridad</span></div>
+      <div class="valor"><i class="bi bi-hand-thumbs-up"></i><span>Confianza</span></div>
+      <div class="valor"><i class="bi bi-clock-history"></i><span>Puntualidad</span></div>
+      <div class="valor"><i class="bi bi-stars"></i><span>Comodidad</span></div>
+      <div class="valor"><i class="bi bi-signpost-split"></i><span>Conexión</span></div>
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <section id="servicios" class="container pt-5">
+    <div class="titulo-seccion revelar">
+      <h2>Elige cómo quieres viajar</h2>
+      <span class="raya"></span>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-4 revelar" th:each="servicio : ${servicios}">
+        <article class="tarjeta-chaskis tarjeta-servicio h-100">
+          <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo(${'servicio-' + #strings.toLowerCase(servicio.nombre) + '.jpg'}, 800, 500, ${'Asientos del servicio ' + servicio.nombre})}"></th:block>
+          <div class="cuerpo">
+            <h3 class="h4 mb-1" th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicio.nombre)}">Servicio</h3>
+            <p class="text-secondary mb-3" th:text="|${servicio.tipoAsiento} · ${servicio.anguloAsiento}°|"></p>
+            <ul class="lista-incluye">
+              <li th:each="item : ${#strings.listSplit(servicio.incluye, ',')}">
+                <i class="bi" th:classappend="${T(pe.loschaskis.util.FormatoUtil).iconoIncluye(item)}"></i><span th:text="${#strings.capitalize(#strings.trim(item))}"></span>
+              </li>
+            </ul>
+            <p class="precio-desde mb-0"><small>desde</small> <span th:text="${T(pe.loschaskis.util.FormatoUtil).soles(desde.get(servicio.id))}">S/ 60.00</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Terminales -->
+  <section id="terminales" class="container pt-5 mt-4">
+    <div class="titulo-seccion revelar">
+      <h2>Nuestros terminales</h2>
+      <span class="raya"></span>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-4 revelar" th:each="terminal : ${terminales}">
+        <article class="tarjeta-chaskis tarjeta-terminal h-100">
+          <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo(${'terminal-' + #strings.toLowerCase(terminal.ciudad) + '.jpg'}, 800, 500, ${'Terminal de ' + terminal.ciudad})}"></th:block>
+          <div class="cuerpo">
+            <h3 class="h4 mb-2" th:text="${terminal.ciudad}">Ciudad</h3>
+            <p class="mb-2"><i class="bi bi-geo-alt text-warning me-2"></i><span th:text="${terminal.direccion}"></span></p>
+            <p class="mb-2"><i class="bi bi-clock text-warning me-2"></i><span th:text="${terminal.horario}"></span></p>
+            <p class="mb-0"><i class="bi bi-telephone text-warning me-2"></i><span th:text="${terminal.telefono}"></span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="container pt-5 mt-4">
+    <div class="titulo-seccion revelar">
+      <h2>Contáctanos</h2>
+      <span class="raya"></span>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5 revelar">
+        <ul class="datos-contacto">
+          <li><span class="icono"><i class="bi bi-telephone"></i></span>
+            <div><strong>Teléfono</strong><br>(01) 615 4444</div></li>
+          <li><span class="icono"><i class="bi bi-envelope"></i></span>
+            <div><strong>Correo</strong><br>ventas@loschaskis.pe</div></li>
+          <li><span class="icono"><i class="bi bi-whatsapp"></i></span>
+            <div><strong>WhatsApp</strong><br><a href="https://wa.me/51987654321" target="_blank" rel="noopener">987 654 321</a></div></li>
+          <li><span class="icono"><i class="bi bi-clock"></i></span>
+            <div><strong>Horario de atención</strong><br>Lunes a domingo, 5:00 a 23:00</div></li>
+        </ul>
+      </div>
+      <div class="col-lg-7 revelar">
+        <form class="tarjeta-blanca" th:action="@{/contacto}" method="post">
+          <div class="alert alerta-exito" role="alert" th:if="${mensajeContactoExito}" th:text="${mensajeContactoExito}"></div>
+          <div class="alert alerta-error" role="alert" th:if="${mensajeContactoError}" th:text="${mensajeContactoError}"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="contacto-nombre">Nombre</label>
+              <input class="form-control" id="contacto-nombre" name="nombre" maxlength="80" th:value="${contactoNombre}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="contacto-correo">Correo electrónico</label>
+              <input class="form-control" type="email" id="contacto-correo" name="correo" maxlength="120" th:value="${contactoCorreo}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="contacto-asunto">Asunto</label>
+              <input class="form-control" id="contacto-asunto" name="asunto" maxlength="120" th:value="${contactoAsunto}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="contacto-mensaje">Mensaje</label>
+              <textarea class="form-control" id="contacto-mensaje" name="mensaje" rows="4" maxlength="2000" th:text="${contactoMensaje}" required></textarea>
+            </div>
+          </div>
+          <button class="btn btn-dorado mt-3" type="submit"><i class="bi bi-send me-2"></i>Enviar mensaje</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/buscador.js}"></script>
+</body>
+</html>

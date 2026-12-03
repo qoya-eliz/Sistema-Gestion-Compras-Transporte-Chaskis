@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Dashboard')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('dashboard')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Dashboard')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <!-- Indicadores del día -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="tarjeta-chaskis indicador">
+            <div class="titulo"><i class="bi bi-cash-coin me-1"></i>Ingresos de hoy</div>
+            <div class="valor" th:text="${T(pe.loschaskis.util.FormatoUtil).soles(indicadores.ingresosHoy)}">S/ 0.00</div>
+            <small th:if="${indicadores.variacionIngresos != null}"
+                   th:classappend="${indicadores.variacionIngresos >= 0} ? 'variacion-sube' : 'variacion-baja'">
+              <i class="bi" th:classappend="${indicadores.variacionIngresos >= 0} ? 'bi-arrow-up-short' : 'bi-arrow-down-short'"></i>
+              <span th:text="${#numbers.formatDecimal(indicadores.variacionIngresos, 1, 1)} + ' % vs ayer'"></span>
+            </small>
+            <small class="text-secondary" th:if="${indicadores.variacionIngresos == null}">Sin ventas ayer</small>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="tarjeta-chaskis indicador">
+            <div class="titulo"><i class="bi bi-ticket-perforated me-1"></i>Pasajes vendidos hoy</div>
+            <div class="valor" th:text="${indicadores.pasajesHoy}">0</div>
+            <small class="text-secondary" th:text="|${indicadores.comprasHoy} compras|"></small>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="tarjeta-chaskis indicador">
+            <div class="titulo"><i class="bi bi-signpost-split me-1"></i>Salidas de hoy</div>
+            <div class="valor" th:text="${indicadores.salidasHoy}">0</div>
+            <small class="text-secondary"
+                   th:text="|${indicadores.porSalir} por salir · ${indicadores.enRuta} en ruta · ${indicadores.finalizadas} finalizadas|"></small>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="tarjeta-chaskis indicador">
+            <div class="titulo"><i class="bi bi-people me-1"></i>Ocupación de hoy</div>
+            <div class="valor" th:text="${indicadores.ocupacionHoy} + ' %'">0 %</div>
+            <div class="barra-ocupacion mt-1"><span th:style="|width: ${indicadores.ocupacionHoy}%|"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas -->
+      <section class="mb-4" th:if="${!alertas.isEmpty()}" aria-label="Alertas">
+        <h2 class="h6 mb-2">Alertas</h2>
+        <a class="alerta-panel" th:each="alerta : ${alertas}" th:classappend="${alerta.tipo == 'agotado'} ? 'alerta-roja'"
+           th:href="@{${alerta.enlace}}">
+          <i class="bi" th:classappend="${alerta.icono}"></i><span th:text="${alerta.texto}"></span>
+        </a>
+      </section>
+
+      <!-- Gráficos -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+          <div class="tarjeta-chaskis p-3">
+            <h2 class="h6">Ingresos de los últimos 7 días</h2>
+            <div class="grafico-alto"><canvas id="grafico-ingresos"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="tarjeta-chaskis p-3">
+            <h2 class="h6">Medios de pago del mes</h2>
+            <div class="grafico-alto"><canvas id="grafico-pagos"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="tarjeta-chaskis p-3">
+            <h2 class="h6">Ocupación por servicio (semana)</h2>
+            <div class="grafico-alto"><canvas id="grafico-ocupacion"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Próximas 5 salidas -->
+      <section>
+        <h2 class="h6 mb-2">Próximas salidas</h2>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle tabla-chaskis">
+            <thead>
+              <tr><th>Salida</th><th>Ruta</th><th>Servicio</th><th>Bus</th><th>Ocupación</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="viaje : ${proximas}">
+                <td class="text-nowrap" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salida)}"></td>
+                <td th:text="${viaje.rutaTexto}"></td>
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio)}"></td>
+                <td th:text="${viaje.placa}"></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="barra-ocupacion flex-grow-1" th:classappend="${viaje.porcentaje >= 100} ? 'llena'">
+                      <span th:style="|width: ${viaje.porcentaje}%|"></span>
+                    </div>
+                    <small th:text="${viaje.ocupacion}"></small>
+                  </div>
+                </td>
+                <td><a class="btn btn-contorno btn-sm" th:href="@{/admin/viajes/ver/{id}(id=${viaje.id})}">Ver</a></td>
+              </tr>
+              <tr th:if="${proximas.isEmpty()}"><td colspan="6" class="text-center text-secondary">No hay salidas próximas</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
+<script th:src="@{/js/graficos.js}"></script>
+<script th:inline="javascript">
+  // Datos enviados desde el controlador
+  var ingresosEtiquetas = /*[[${ingresosEtiquetas}]]*/ [];
+  var ingresosValores = /*[[${ingresosValores}]]*/ [];
+  var pagosEtiquetas = /*[[${pagosEtiquetas}]]*/ [];
+  var pagosValores = /*[[${pagosValores}]]*/ [];
+  var ocupacionEtiquetas = /*[[${ocupacionEtiquetas}]]*/ [];
+  var ocupacionValores = /*[[${ocupacionValores}]]*/ [];
+
+  graficoLinea('grafico-ingresos', ingresosEtiquetas, ingresosValores, 'Ingresos (S/)');
+  graficoDona('grafico-pagos', pagosEtiquetas, pagosValores);
+  graficoBarras('grafico-ocupacion', ocupacionEtiquetas, ocupacionValores, 'Ocupación (%)', true, 100);
+</script>
+</body>
+</html>

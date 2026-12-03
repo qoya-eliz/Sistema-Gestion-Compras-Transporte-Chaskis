@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/portal :: cabeza('Compra confirmada')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pasosCompra(6)}"></th:block>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <div class="text-center mb-4">
+    <span class="marca-exito"><i class="bi bi-check-lg"></i></span>
+    <h1 class="h2">¡Compra confirmada!</h1>
+    <p class="text-secondary mb-0"
+       th:text="|Tu pago con ${venta.metodoPago.etiqueta} se registró. Ya tienes tus pasajes.|">Tu pago con Yape se registró. Ya tienes tus pasajes.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Lo que hay que hacer ahora -->
+    <div class="col-lg-6">
+      <div class="tarjeta-blanca mb-3">
+        <p class="small text-secondary mb-1">Tu código de reserva</p>
+        <div class="codigo-reserva">
+          <strong id="codigo-reserva" th:text="${venta.codigo}">CHK202601240001</strong>
+          <button class="btn btn-dorado btn-sm" type="button" id="copiar-codigo"><i class="bi bi-clipboard me-1"></i>Copiar</button>
+        </div>
+        <p class="small mt-2 mb-0">Guárdalo. Con este código y tu documento puedes ver tu compra en «Mis reservas».
+          <span sec:authorize="hasRole('CLIENTE')">También la encuentras en <a th:href="@{/mi-cuenta}">Mi cuenta</a>.</span></p>
+      </div>
+
+      <div class="tarjeta-blanca mb-3">
+        <p class="mb-1" th:if="${correoEnviado}"><i class="bi bi-envelope-check text-success me-2"></i>Enviamos tus pasajes y tu comprobante a
+          <strong th:text="${correoEnmascarado}">eli•••••@gmail.com</strong></p>
+        <p class="mb-1" th:unless="${correoEnviado}"><i class="bi bi-envelope-exclamation text-warning me-2"></i>No pudimos enviar el correo a
+          <strong th:text="${correoEnmascarado}">eli•••••@gmail.com</strong>. Descarga tus pasajes aquí o pide el reenvío.</p>
+        <form class="small" th:action="@{/mis-reservas/{codigo}/reenviar(codigo=${venta.codigo})}" method="post">
+          <input type="hidden" name="volver" value="confirmacion">
+          ¿No llegó? Revisa spam o
+          <button class="btn btn-link btn-sm p-0 align-baseline" type="submit">reenviar correo</button>
+        </form>
+      </div>
+
+      <div class="d-grid gap-2 mb-2">
+        <a class="btn btn-dorado btn-lg" th:href="@{/mis-reservas/{codigo}/pasajes(codigo=${venta.codigo})}">
+          <i class="bi bi-qr-code me-2"></i>Descargar pasajes (PDF con QR)</a>
+        <small class="text-secondary text-center">Uno por pasajero. Muéstralo al embarcar.</small>
+        <a class="btn btn-azul" th:if="${comprobante != null}"
+           th:href="@{/mis-reservas/{codigo}/comprobante(codigo=${venta.codigo})}">
+          <i class="bi bi-file-earmark-pdf me-2"></i>Descargar <span th:text="|${comprobante.tipo == T(pe.loschaskis.modelo.enumeracion.TipoComprobante).FACTURA ? 'factura' : 'boleta'} ${comprobante.serie}-${#numbers.formatInteger(comprobante.numero, 6)}|">boleta B001-000123</span></a>
+      </div>
+      <p class="small">
+        <a th:href="@{/mis-reservas/{codigo}(codigo=${venta.codigo})}">Ver mi compra</a> ·
+        <a th:href="@{/}">Volver al inicio</a>
+      </p>
+
+      <div class="aviso-cuenta" th:if="${ofrecerCuenta}">
+        <i class="bi bi-person-plus me-1"></i>Crea una cuenta con <strong th:text="${correoEnmascarado}">eli•••••@gmail.com</strong>
+        para ver todas tus compras en un solo lugar.
+        <a class="btn btn-contorno btn-sm ms-1" th:href="@{/registro(correo=${venta.correoContacto},destino='/mi-cuenta')}">Crear cuenta</a>
+      </div>
+    </div>
+
+    <!-- Tu viaje -->
+    <div class="col-lg-6">
+      <section class="tarjeta-blanca mb-3">
+        <h2 class="h5">Tu viaje</h2>
+        <dl class="mb-0 small">
+          <dt class="text-secondary">Ruta</dt>
+          <dd th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</dd>
+          <dt class="text-secondary">Salida</dt>
+          <dd th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salida)}|">Sáb 24 ene · 17:00</dd>
+          <dt class="text-secondary">Llegada</dt>
+          <dd th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.llegada)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.llegada)}|">Dom 25 ene · 14:00</dd>
+          <dt class="text-secondary">Terminal de embarque</dt>
+          <dd th:text="|${viaje.ruta.terminalOrigen.nombre}. ${viaje.ruta.terminalOrigen.direccion}|">Terminal</dd>
+          <dt class="text-secondary">Servicio</dt>
+          <dd th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)} · ${viaje.servicio.tipoAsiento} ${viaje.servicio.anguloAsiento}°|">VIP</dd>
+        </dl>
+        <hr>
+        <h3 class="h6">Pasajeros</h3>
+        <ul class="list-unstyled small mb-2">
+          <li class="d-flex justify-content-between border-bottom py-1" th:each="boleto : ${boletos}">
+            <span th:text="|${boleto.nombres} ${boleto.apellidos} · ${boleto.tipoDocumento.etiqueta} ${T(pe.loschaskis.controlador.portal.ComprasSesion).enmascararDocumento(boleto.numeroDocumento)}|">Nombre</span>
+            <strong th:text="|Asiento ${boleto.numeroAsiento}|">Asiento 7</strong>
+          </li>
+        </ul>
+        <div class="total-linea"><span>Total pagado</span><span th:text="${T(pe.loschaskis.util.FormatoUtil).soles(venta.total)}">S/ 260.00</span></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <th:block th:replace="~{fragmentos/portal :: antesDeViajar}"></th:block>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script>
+  // Copia el código de reserva
+  document.getElementById('copiar-codigo').addEventListener('click', function () {
+    var boton = this;
+    var codigo = document.getElementById('codigo-reserva').textContent;
+    var avisar = function () { boton.innerHTML = '<i class="bi bi-check2 me-1"></i>Copiado'; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(codigo).then(avisar);
+    } else {
+      var campo = document.createElement('textarea');
+      campo.value = codigo;
+      document.body.appendChild(campo);
+      campo.select();
+      document.execCommand('copy');
+      campo.remove();
+      avisar();
+    }
+  });
+</script>
+</body>
+</html>

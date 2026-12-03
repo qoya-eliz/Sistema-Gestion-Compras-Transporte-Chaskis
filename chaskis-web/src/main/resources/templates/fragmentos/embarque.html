@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="cabeza(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${titulo} · Embarque Los Chaskis|">Embarque</title>
+  <th:block th:replace="~{fragmentos/comunes :: estilos}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/asientos.css}">
+  <link rel="stylesheet" th:href="@{/css/panel.css}">
+</head>
+<body>
+
+  <!-- Barra superior con selector de terminal; usa ${terminales} y ${terminalElegido} -->
+  <header th:fragment="barraSuperior" class="barra-embarque">
+    <div class="marca-embarque">
+      <span class="logo-texto logo-claro"><span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span></span>
+      <span class="titulo-embarque">Supervisor de embarque · <span sec:authentication="principal.nombres">Nombre</span></span>
+    </div>
+    <form th:action="@{/embarque}" method="get" class="selector-terminal">
+      <label for="selector-terminal">Terminal</label>
+      <select class="form-select" id="selector-terminal" name="terminal" onchange="this.form.submit()">
+        <option th:each="terminal : ${terminales}" th:value="${terminal.codigo}"
+                th:selected="${terminal.codigo == terminalElegido}"
+                th:text="|${terminal.ciudad} · ${terminal.nombre}|"></option>
+      </select>
+    </form>
+    <form th:action="@{/logout}" method="post">
+      <button class="btn btn-dorado" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión</button>
+    </form>
+  </header>
+
+  <!-- Pestañas; usa ${pestana} (salidas o ficha) y ${terminalElegido} -->
+  <nav th:fragment="pestanas" class="container pestanas-embarque">
+    <ul class="nav nav-pills">
+      <li class="nav-item"><a class="nav-link" th:classappend="${pestana == 'salidas'} ? 'active'"
+                              th:href="@{/embarque(terminal=${terminalElegido})}">Salidas del día</a></li>
+      <li class="nav-item"><a class="nav-link active" th:if="${pestana == 'ficha'}" href="#">Ficha de salida</a>
+        <span class="nav-link disabled" th:unless="${pestana == 'ficha'}">Ficha de salida</span></li>
+    </ul>
+  </nav>
+
+</body>
+</html>

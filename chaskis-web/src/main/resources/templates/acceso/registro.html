@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Crear cuenta')}"></head>
+<body>
+<div class="pagina-acceso">
+  <th:block th:replace="~{fragmentos/portal :: panelAcceso}"></th:block>
+
+  <main class="formulario-acceso">
+    <div class="contenido">
+      <a th:href="@{/}" class="logo-texto logo-movil">
+        <span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span>
+      </a>
+      <h1 class="h2 mb-4">Crea tu cuenta</h1>
+      <div class="alert alerta-error" th:if="${mensajeError}" th:text="${mensajeError}"></div>
+
+      <form th:action="@{/registro}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" name="destino" th:value="${destino}" th:if="${destino != null}">
+
+        <!-- Documento: con DNI los nombres vienen de RENIEC -->
+        <div data-consulta-documento th:attr="data-url-dni=@{/consulta-dni/}">
+          <div class="row g-3 mb-3">
+            <div class="col-5">
+              <label class="form-label" for="tipoDocumento">Documento</label>
+              <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}" data-doc-tipo>
+                <option th:each="tipo : ${T(pe.loschaskis.modelo.enumeracion.TipoDocumento).values()}"
+                        th:value="${tipo}" th:text="${tipo.etiqueta}"></option>
+              </select>
+            </div>
+            <div class="col-7">
+              <label class="form-label" for="numeroDocumento">Número</label>
+              <input class="form-control" id="numeroDocumento" th:field="*{numeroDocumento}"
+                     th:errorclass="is-invalid" maxlength="12" inputmode="numeric" data-doc-numero required>
+              <div class="invalid-feedback" th:errors="*{numeroDocumento}"></div>
+            </div>
+          </div>
+          <small class="estado-documento mb-2" data-doc-estado></small>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nombres">Nombres</label>
+              <input class="form-control" id="nombres" th:field="*{nombres}" th:errorclass="is-invalid"
+                     maxlength="80" data-doc-nombres required>
+              <div class="invalid-feedback" th:errors="*{nombres}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="apellidos">Apellidos</label>
+              <input class="form-control" id="apellidos" th:field="*{apellidos}" th:errorclass="is-invalid"
+                     maxlength="80" data-doc-apellidos required>
+              <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="correo">Correo electrónico (será tu usuario)</label>
+          <input class="form-control" type="email" id="correo" th:field="*{correo}" th:errorclass="is-invalid" required>
+          <div class="invalid-feedback" th:errors="*{correo}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="celular">Celular</label>
+          <input class="form-control" id="celular" th:field="*{celular}" th:errorclass="is-invalid"
+                 maxlength="9" inputmode="numeric" required>
+          <div class="invalid-feedback" th:errors="*{celular}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="contrasena">Contraseña</label>
+          <div class="campo-contrasena">
+            <input class="form-control" type="password" id="contrasena" th:field="*{contrasena}"
+                   th:errorclass="is-invalid" autocomplete="new-password" data-contrasena-nueva required>
+            <button class="ver-contrasena" type="button" aria-label="Mostrar u ocultar la contraseña">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="text-danger small" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+          <ul class="requisitos-contrasena">
+            <li>Mínimo 8 caracteres</li>
+            <li>Al menos una letra</li>
+            <li>Al menos un número</li>
+          </ul>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="confirmarContrasena">Confirmar contraseña</label>
+          <input class="form-control" type="password" id="confirmarContrasena" th:field="*{confirmarContrasena}"
+                 th:errorclass="is-invalid" autocomplete="new-password" required>
+          <div class="invalid-feedback" th:errors="*{confirmarContrasena}"></div>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="aceptaTerminos" th:field="*{aceptaTerminos}"
+                 th:errorclass="is-invalid">
+          <label class="form-check-label" for="aceptaTerminos">
+            Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#modal-terminos">términos y condiciones</a>
+            y la <a href="#" data-bs-toggle="modal" data-bs-target="#modal-privacidad">política de privacidad</a>
+          </label>
+          <div class="invalid-feedback" th:errors="*{aceptaTerminos}"></div>
+        </div>
+        <button class="btn btn-dorado w-100" type="submit">Crear cuenta</button>
+      </form>
+
+      <p class="text-center mt-4 mb-0">
+        ¿Ya tienes cuenta?
+        <a th:href="${destino != null} ? @{/login(destino=${destino})} : @{/login}">Inicia sesión</a>
+      </p>
+    </div>
+  </main>
+</div>
+<th:block th:replace="~{fragmentos/textos-legales :: modales}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/contrasena.js}"></script>
+<script th:src="@{/js/consulta-documento.js}"></script>
+</body>
+</html>

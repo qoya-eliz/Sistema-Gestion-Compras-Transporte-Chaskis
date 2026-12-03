@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Cambiar contraseña')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: cabeceraPagina('Cambiar contraseña', 'Elige una contraseña nueva y segura')}"></th:block>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <th:block th:replace="~{fragmentos/portal :: menuCuenta(${seccion})}"></th:block>
+    </div>
+    <div class="col-lg-6">
+      <form class="tarjeta-blanca" th:action="@{/mi-cuenta/contrasena}" method="post">
+        <div class="mb-3">
+          <label class="form-label" for="actual">Contraseña actual</label>
+          <div class="campo-contrasena">
+            <input class="form-control" type="password" id="actual" name="actual" autocomplete="current-password" required>
+            <button class="ver-contrasena" type="button" aria-label="Mostrar u ocultar la contraseña"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="nueva">Nueva contraseña</label>
+          <div class="campo-contrasena">
+            <input class="form-control" type="password" id="nueva" name="nueva" autocomplete="new-password" data-contrasena-nueva required>
+            <button class="ver-contrasena" type="button" aria-label="Mostrar u ocultar la contraseña"><i class="bi bi-eye"></i></button>
+          </div>
+          <ul class="requisitos-contrasena">
+            <li>Mínimo 8 caracteres</li>
+            <li>Al menos una letra</li>
+            <li>Al menos un número</li>
+          </ul>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="confirmar">Confirmar contraseña</label>
+          <input class="form-control" type="password" id="confirmar" name="confirmar" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn-dorado" type="submit">Guardar contraseña</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/contrasena.js}"></script>
+</body>
+</html>

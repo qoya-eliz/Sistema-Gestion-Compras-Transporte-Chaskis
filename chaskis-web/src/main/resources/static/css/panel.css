@@ -1,0 +1,323 @@
+/* Paneles del administrador y de embarque */
+
+/* ---------- Barra lateral ---------- */
+.barra-lateral {
+  --bs-offcanvas-width: 260px;
+  --bs-offcanvas-bg: var(--azul-profundo);
+  background: var(--degradado-azul);
+  color: var(--blanco-perla);
+}
+
+@media (min-width: 992px) {
+  .diseno-panel {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  .barra-lateral {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: var(--degradado-azul) !important;
+  }
+}
+
+.marca-panel {
+  position: relative;
+  padding: 1.5rem 1.25rem 1rem;
+}
+
+.marca-panel p {
+  margin: 0;
+}
+
+.marca-panel small {
+  color: var(--gris-plata);
+}
+
+.marca-panel .btn-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.menu-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0 0.75rem 1rem;
+  overflow-y: auto;
+}
+
+.menu-panel p {
+  margin: 1rem 0.75rem 0.25rem;
+  font-size: 0.75rem;
+  color: var(--gris-plata);
+}
+
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  color: var(--blanco-perla);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.menu-panel a:hover {
+  background: rgba(212, 175, 55, 0.15);
+}
+
+.menu-panel a.activa {
+  background: var(--dorado-andino);
+  color: var(--azul-profundo);
+  font-weight: 600;
+}
+
+.menu-panel .opcion-inferior {
+  margin-top: auto;
+}
+
+/* ---------- Barra superior ---------- */
+.barra-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  background: #fff;
+  padding: 0.9rem 1.5rem;
+  box-shadow: 0 2px 12px rgba(13, 27, 42, 0.06);
+}
+
+.barra-superior h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.acciones-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.acciones-superior form {
+  margin: 0;
+}
+
+.etiqueta-rol {
+  background: var(--blanco-perla);
+  border: 1px solid var(--dorado-andino);
+  border-radius: 2rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.contenido-panel {
+  padding: 1.5rem;
+}
+
+/* ---------- Barra de embarque ---------- */
+.barra-embarque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--degradado-azul);
+  color: var(--blanco-perla);
+  padding: 1rem 1.5rem;
+}
+
+.barra-embarque form {
+  margin: 0;
+}
+
+.marca-embarque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.titulo-embarque {
+  border-left: 1px solid var(--dorado-andino);
+  padding-left: 1rem;
+}
+
+.selector-terminal {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Botones y campos grandes para tablet */
+.barra-embarque .btn,
+.selector-terminal .form-select {
+  min-height: 3rem;
+}
+
+/* ---------- Pestañas con la marca ---------- */
+.nav-pills {
+  --bs-nav-link-color: var(--azul-profundo);
+  --bs-nav-link-hover-color: var(--dorado-oscuro);
+  --bs-nav-pills-link-active-bg: var(--azul-profundo);
+  --bs-nav-pills-link-active-color: var(--dorado-andino);
+}
+
+/* ---------- Indicadores, filtros y barras ---------- */
+.indicador {
+  padding: 1.1rem 1.25rem;
+  height: 100%;
+}
+
+.indicador .valor {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--azul-profundo);
+  line-height: 1.2;
+}
+
+.indicador .titulo {
+  color: var(--gris-plata);
+  font-size: 0.85rem;
+}
+
+.variacion-sube {
+  color: #1E7B45;
+}
+
+.variacion-baja {
+  color: #B3261E;
+}
+
+.grafico-alto {
+  position: relative;
+  height: 260px;
+}
+
+.barra-ocupacion {
+  height: 0.6rem;
+  background: #E4E1D8;
+  border-radius: 1rem;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.barra-ocupacion span {
+  display: block;
+  height: 100%;
+  background: var(--dorado-andino);
+}
+
+.barra-ocupacion.llena span {
+  background: #B3261E;
+}
+
+.filtros-listado {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.alerta-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #FFF6DA;
+  border-left: 4px solid var(--dorado-andino);
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+  color: var(--carbon);
+}
+
+.alerta-panel.alerta-roja {
+  background: #FDECEA;
+  border-left-color: #B3261E;
+}
+
+/* Menú visible sin desplazarse en pantallas bajas */
+@media (min-width: 992px) and (max-height: 800px) {
+  .marca-panel {
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .menu-panel a {
+    padding: 0.4rem 0.9rem;
+  }
+
+  .menu-panel p {
+    margin-top: 0.6rem;
+  }
+}
+
+/* Panel de embarque (tablet) */
+.pestanas-embarque {
+  padding-top: 1rem;
+}
+
+.pestanas-embarque .nav-link {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+}
+
+.fila-salida {
+  display: grid;
+  grid-template-columns: 6rem 1fr 14rem auto;
+  gap: 1rem;
+  align-items: center;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 2px 8px rgba(13, 27, 42, 0.08);
+}
+
+.hora-grande {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--azul-profundo);
+}
+
+.estado-por_embarcar { background: #dbe7f5; color: #0d3b78; }
+.estado-embarcando { background: #d7f0de; color: #1e7a3c; }
+.estado-salio { background: #e4e4e4; color: #555; }
+
+.contadores-ficha {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.contadores-ficha div {
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.contadores-ficha strong {
+  display: block;
+  font-size: 1.75rem;
+}
+
+.boton-grande {
+  min-height: 3rem;
+  min-width: 6rem;
+}
+
+@media (max-width: 768px) {
+  .fila-salida { grid-template-columns: 1fr; }
+  .contadores-ficha { grid-template-columns: repeat(2, 1fr); }
+}

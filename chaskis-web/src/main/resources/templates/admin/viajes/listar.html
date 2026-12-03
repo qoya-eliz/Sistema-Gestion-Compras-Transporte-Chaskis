@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Viajes')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('viajes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Viajes')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <!-- Filtros -->
+      <form class="tarjeta-chaskis filtros-listado" th:action="@{/admin/viajes/listar}" method="get">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="fecha">Fecha de salida</label>
+            <input class="form-control" type="date" id="fecha" name="fecha" th:value="${fecha}">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="ruta">Ruta</label>
+            <select class="form-select" id="ruta" name="ruta">
+              <option value="">Todas</option>
+              <option th:each="r : ${rutas}" th:value="${r.id}" th:selected="${r.id == rutaId}"
+                      th:text="|${r.codigo} · ${r.terminalOrigen.ciudad} → ${r.terminalDestino.ciudad}|"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="servicio">Servicio</label>
+            <select class="form-select" id="servicio" name="servicio">
+              <option value="">Todos</option>
+              <option th:each="s : ${servicios}" th:value="${s.id}" th:selected="${s.id == servicioId}"
+                      th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(s.nombre)}"></option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label" for="estado">Estado</label>
+            <select class="form-select" id="estado" name="estado">
+              <option value="">Todos</option>
+              <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == estadoElegido}" th:text="${e.etiqueta}"></option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-3 d-flex gap-2 justify-content-lg-end">
+            <button class="btn btn-azul" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-contorno" th:href="@{/admin/viajes}">Limpiar</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <small class="text-secondary" th:text="|${pagina.totalElements} viajes|"></small>
+        <div class="d-flex gap-2">
+          <a class="btn btn-contorno" target="_blank" rel="noopener"
+             th:href="@{${'/admin/viajes/pdf' + (#strings.isEmpty(consulta) ? '' : '?' + consulta)}}">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</a>
+          <a class="btn btn-dorado" th:href="@{/admin/viajes/new}"><i class="bi bi-plus-lg me-1"></i>Programar viaje</a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle tabla-chaskis">
+          <thead>
+            <tr><th>Salida</th><th>Ruta</th><th>Servicio</th><th>Bus</th><th>Choferes</th><th>Ocupación</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="viaje : ${pagina.content}">
+              <td class="text-nowrap" th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salida)}"></td>
+              <td th:text="${viaje.rutaTexto}"></td>
+              <td th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio)}"></td>
+              <td th:text="${viaje.placa}"></td>
+              <td th:text="${viaje.choferes}"></td>
+              <td th:text="${viaje.ocupacion}"></td>
+              <td><th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${viaje.estado.name()}, ${viaje.estado.etiqueta})}"></th:block></td>
+              <td class="text-nowrap">
+                <a class="btn btn-contorno btn-sm" th:href="@{/admin/viajes/ver/{id}(id=${viaje.id})}" title="Ver detalle"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-contorno btn-sm" th:if="${viaje.editable}" th:href="@{/admin/viajes/edit/{id}(id=${viaje.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                <a class="btn btn-contorno btn-sm" th:if="${viaje.pendiente}" th:href="@{/admin/viajes/reprogramar/{id}(id=${viaje.id})}" title="Reprogramar"><i class="bi bi-arrow-repeat"></i></a>
+                <button type="button" class="btn btn-contorno btn-sm" th:if="${viaje.eliminable}" title="Eliminar"
+                        th:with="salidaTexto=${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salida)}"
+                        data-titulo="Eliminar viaje" data-boton="Sí, eliminar"
+                        th:attr="data-confirmar=|¿Eliminar el viaje ${viaje.codigoRuta} del ${salidaTexto}? No tiene pasajes vendidos.|,data-accion=@{/admin/viajes/borra/{id}(id=${viaje.id})}">
+                  <i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+            <tr th:if="${pagina.empty}"><td colspan="8" class="text-center text-secondary">No hay viajes con esos filtros</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <th:block th:replace="~{fragmentos/comunes :: paginacionFiltros(${pagina}, ${rutaBase}, ${consulta})}"></th:block>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: modalConfirmarPost}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

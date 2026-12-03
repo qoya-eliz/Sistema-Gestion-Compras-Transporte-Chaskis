@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Reprogramar viaje')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('viajes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Reprogramar viaje')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <div class="tarjeta-chaskis p-3 mb-3">
+        <h2 class="h6 mb-1" th:text="|${viaje.ruta.codigo} · ${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|"></h2>
+        <p class="mb-0 small">Salida actual:
+          <strong th:text="${T(pe.loschaskis.util.FormatoUtil).fechaHora(viaje.salida)}"></strong>
+          · Servicio <span th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)}"></span></p>
+        <p class="mb-0 small text-secondary">Los pasajes vendidos no cambian. Cada comprador recibirá un correo con la nueva fecha.</p>
+      </div>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/viajes/reprogramar/{id}(id=${viaje.id})}" th:object="${formulario}"
+            method="post" novalidate>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="nuevaSalida">Nueva fecha y hora de salida</label>
+            <input class="form-control" type="datetime-local" id="nuevaSalida" th:field="*{nuevaSalida}" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{nuevaSalida}"></div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="motivo">Motivo (obligatorio)</label>
+            <input class="form-control" id="motivo" th:field="*{motivo}" th:errorclass="is-invalid" maxlength="200" required>
+            <div class="invalid-feedback" th:errors="*{motivo}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="busId">Bus (mismo servicio)</label>
+            <select class="form-select" id="busId" th:field="*{busId}" th:errorclass="is-invalid" required>
+              <option th:each="b : ${buses}" th:value="${b.id}" th:text="|${b.placa} · ${b.marca} ${b.modelo}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{busId}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="choferPrincipalId">Chofer principal</label>
+            <select class="form-select" id="choferPrincipalId" th:field="*{choferPrincipalId}" th:errorclass="is-invalid" required>
+              <option th:each="c : ${choferes}" th:value="${c.id}" th:text="|${c.apellidos}, ${c.nombres}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{choferPrincipalId}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="choferRelevoId">Chofer de relevo</label>
+            <select class="form-select" id="choferRelevoId" th:field="*{choferRelevoId}" th:errorclass="is-invalid" required>
+              <option th:each="c : ${choferes}" th:value="${c.id}" th:text="|${c.apellidos}, ${c.nombres}|"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{choferRelevoId}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Reprogramar y avisar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/viajes/ver/{id}(id=${viaje.id})}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>

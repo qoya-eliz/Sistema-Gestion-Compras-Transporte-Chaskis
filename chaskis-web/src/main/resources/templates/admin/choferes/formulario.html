@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Chofer')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('choferes')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior(${formulario.id == null} ? 'Nuevo chofer' : 'Editar chofer')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+      <form class="tarjeta-chaskis p-4" th:action="@{/admin/choferes/save}" th:object="${formulario}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <!-- El chofer siempre se identifica con DNI -->
+        <div data-consulta-documento th:attr="data-url-dni=@{/consulta-dni/}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label" for="tipoDocumento">Documento</label>
+              <select class="form-select" id="tipoDocumento" data-doc-tipo disabled>
+                <option value="DNI" selected>DNI</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="dni">Número de DNI</label>
+              <input class="form-control" id="dni" th:field="*{dni}" th:errorclass="is-invalid" maxlength="8"
+                     inputmode="numeric" data-doc-numero required>
+              <div class="invalid-feedback" th:errors="*{dni}"></div>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <small class="estado-documento" data-doc-estado></small>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nombres">Nombres</label>
+              <input class="form-control" id="nombres" th:field="*{nombres}" th:errorclass="is-invalid"
+                     maxlength="80" data-doc-nombres required>
+              <div class="invalid-feedback" th:errors="*{nombres}"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="apellidos">Apellidos</label>
+              <input class="form-control" id="apellidos" th:field="*{apellidos}" th:errorclass="is-invalid"
+                     maxlength="80" data-doc-apellidos required>
+              <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="licenciaCategoria">Categoría de licencia</label>
+            <select class="form-select" id="licenciaCategoria" th:field="*{licenciaCategoria}" th:errorclass="is-invalid" required>
+              <option value="">Elige la categoría</option>
+              <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{licenciaCategoria}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="licenciaVence">Vencimiento de la licencia</label>
+            <input class="form-control" type="date" id="licenciaVence" th:field="*{licenciaVence}" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{licenciaVence}"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="celular">Celular</label>
+            <input class="form-control" id="celular" th:field="*{celular}" th:errorclass="is-invalid"
+                   maxlength="9" inputmode="numeric" required>
+            <div class="invalid-feedback" th:errors="*{celular}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-dorado" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+          <a class="btn btn-contorno" th:href="@{/admin/choferes}">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/consulta-documento.js}"></script>
+</body>
+</html>

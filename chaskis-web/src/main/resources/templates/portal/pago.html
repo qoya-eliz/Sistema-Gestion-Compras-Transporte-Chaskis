@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/portal :: cabeza('Pago')}"></head>
+<body>
+<th:block th:replace="~{fragmentos/portal :: barraNavegacion}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pasosCompra(4)}"></th:block>
+
+<section class="cabecera-pagina">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <h1>Método de pago</h1>
+      <p>Elige cómo quieres pagar. No pedimos datos de tu tarjeta ni de tu billetera.</p>
+    </div>
+    <th:block th:replace="~{fragmentos/portal :: temporizador(${segundosRestantes})}"></th:block>
+  </div>
+</section>
+
+<main class="container py-4">
+  <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+
+  <form th:action="@{/compra/pago}" th:object="${formulario}" method="post" id="formulario-pago" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-8">
+
+        <!-- Tipo de comprobante -->
+        <section class="bloque-pasajero">
+          <h2><i class="bi bi-receipt me-2"></i>Comprobante</h2>
+          <div class="d-flex gap-3 mb-3 flex-wrap">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="tipo-boleta" name="tipoComprobante" value="BOLETA"
+                     th:checked="*{tipoComprobante.name() == 'BOLETA'}">
+              <label class="form-check-label" for="tipo-boleta">Boleta de venta</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="tipo-factura" name="tipoComprobante" value="FACTURA"
+                     th:checked="*{tipoComprobante.name() == 'FACTURA'}">
+              <label class="form-check-label" for="tipo-factura">Factura</label>
+            </div>
+          </div>
+
+          <!-- Boleta: documento y nombre del titular -->
+          <div id="bloque-boleta" data-consulta-documento th:attr="data-url-dni=@{/consulta-dni/}">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="elegir-titular">Titular de la boleta</label>
+                <select class="form-select" id="elegir-titular">
+                  <option value="">Otra persona</option>
+                  <option th:each="p, e : ${compra.pasajeros}" th:value="${e.index}" th:text="|${p.nombres} ${p.apellidos}|"
+                          th:attr="data-tipo=${p.tipoDocumento.name()},data-numero=${p.numeroDocumento},data-nombres=${p.nombres},data-apellidos=${p.apellidos}"></option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="tipoDocumento">Tipo de documento</label>
+                <select class="form-select" id="tipoDocumento" th:field="*{tipoDocumento}" data-doc-tipo>
+                  <option th:each="tipo : ${tiposDocumento}" th:value="${tipo}" th:text="${tipo.etiqueta}"></option>
+                </select>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label" for="numeroDocumento">Número de documento</label>
+                <input class="form-control" id="numeroDocumento" th:field="*{numeroDocumento}" maxlength="12"
+                       autocomplete="off" data-doc-numero>
+                <small class="estado-documento" data-doc-estado></small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="titular-nombres">Nombres</label>
+                <input class="form-control" id="titular-nombres" maxlength="80" data-doc-nombres>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="titular-apellidos">Apellidos</label>
+                <input class="form-control" id="titular-apellidos" maxlength="80" data-doc-apellidos>
+              </div>
+            </div>
+            <input type="hidden" id="nombreCliente" th:field="*{nombreCliente}">
+          </div>
+
+          <!-- Factura: RUC con razón social y dirección -->
+          <div id="bloque-factura" hidden data-consulta-ruc th:attr="data-url-ruc=@{/consulta-ruc/}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="ruc">RUC</label>
+                <input class="form-control" id="ruc" th:field="*{ruc}" maxlength="11" inputmode="numeric"
+                       autocomplete="off" data-ruc-numero>
+                <small class="estado-documento" data-ruc-estado></small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="razonSocial">Razón social</label>
+                <input class="form-control" id="razonSocial" th:field="*{razonSocial}" maxlength="150" data-ruc-razon>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="direccionFiscal">Dirección fiscal</label>
+                <input class="form-control" id="direccionFiscal" th:field="*{direccionFiscal}" maxlength="200" data-ruc-direccion>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Método de pago -->
+        <section class="bloque-pasajero">
+          <h2><i class="bi bi-credit-card me-2"></i>Método de pago</h2>
+          <label class="opcion-pago" th:each="metodo : ${metodos}">
+            <input class="form-check-input mt-0" type="radio" name="metodo" th:value="${metodo.name()}"
+                   th:checked="${formulario.metodo != null and formulario.metodo == metodo}" th:attr="data-logo=${metodo.name()}">
+            <span class="fw-semibold" th:text="${metodo == T(pe.loschaskis.modelo.enumeracion.MetodoPago).TARJETA ? 'Tarjeta de crédito o débito' : (metodo == T(pe.loschaskis.modelo.enumeracion.MetodoPago).TRANSFERENCIA ? 'Transferencia bancaria' : metodo.etiqueta)}">Yape</span>
+            <span class="logos" th:switch="${metodo.name()}">
+              <th:block th:case="'TARJETA'">
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/visa.svg', 60, 40, 'Visa')}"></th:block>
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/mastercard.svg', 60, 40, 'Mastercard')}"></th:block>
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/amex.svg', 60, 40, 'American Express')}"></th:block>
+              </th:block>
+              <th:block th:case="'YAPE'">
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/yape.png', 60, 40, 'Yape')}"></th:block>
+              </th:block>
+              <th:block th:case="'PLIN'">
+                <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('metodos/plin.png', 60, 40, 'Plin')}"></th:block>
+              </th:block>
+              <i class="bi bi-bank fs-3" th:case="*"></i>
+            </span>
+          </label>
+        </section>
+
+        <!-- Términos -->
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="acepto" name="acepto" value="true">
+          <input type="hidden" name="_acepto" value="on">
+          <label class="form-check-label" for="acepto">
+            Acepto la <a href="#" data-bs-toggle="modal" data-bs-target="#modal-privacidad">política de privacidad</a> y los
+            <a href="#" data-bs-toggle="modal" data-bs-target="#modal-terminos">términos y condiciones</a>, y confirmo que los
+            pasajeros cuentan con su documento de identidad.
+          </label>
+        </div>
+
+        <div class="d-flex justify-content-between">
+          <a class="btn btn-contorno" th:href="@{/compra/pasajeros}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+          <button class="btn btn-dorado btn-lg" type="submit" id="boton-pagar" disabled
+                  th:text="|Pagar ${T(pe.loschaskis.util.FormatoUtil).soles(total)}|">Pagar S/ 260.00</button>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <th:block th:replace="~{fragmentos/portal :: resumenCompra}"></th:block>
+      </div>
+    </div>
+  </form>
+</main>
+
+<!-- Pantalla de procesamiento -->
+<div class="pantalla-procesando" id="pantalla-procesando" role="alertdialog" aria-live="assertive" aria-label="Procesando tu pago">
+  <div id="logo-procesando"></div>
+  <div class="rueda"></div>
+  <h2 class="h4 text-white m-0">Procesando tu pago…</h2>
+  <p class="m-0">No cierres esta ventana.</p>
+</div>
+
+<th:block th:replace="~{fragmentos/textos-legales :: modales}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: avisoTiempo('/viajes/' + ${viaje.id} + '/asientos')}"></th:block>
+<th:block th:replace="~{fragmentos/portal :: pie}"></th:block>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+<script th:src="@{/js/consulta-documento.js}"></script>
+<script th:src="@{/js/pago.js}"></script>
+<script th:src="@{/js/temporizador.js}"></script>
+</body>
+</html>

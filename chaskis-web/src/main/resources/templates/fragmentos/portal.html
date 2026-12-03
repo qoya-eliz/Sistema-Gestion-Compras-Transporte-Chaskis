@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="cabeza(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${titulo} · Los Chaskis|">Los Chaskis</title>
+  <th:block th:replace="~{fragmentos/comunes :: estilos}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+  <script>document.documentElement.classList.add("js-activo");</script>
+</head>
+<body>
+
+  <!-- Barra de navegación: el menú cambia según la sesión -->
+  <header th:fragment="barraNavegacion" class="sticky-top">
+    <nav class="navbar navbar-expand-lg barra-portal">
+      <div class="container">
+        <a class="navbar-brand logo-texto" th:href="@{/}">
+          <span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-portal"
+                aria-controls="menu-portal" aria-expanded="false" aria-label="Abrir menú">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menu-portal">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a class="nav-link" href="/#inicio">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="/#servicios">Servicios</a></li>
+            <li class="nav-item"><a class="nav-link" href="/#terminales">Terminales</a></li>
+            <li class="nav-item"><a class="nav-link" href="/#contacto">Contacto</a></li>
+            <li class="nav-item" sec:authorize="!hasRole('CLIENTE')"><a class="nav-link" th:href="@{/mis-reservas}">Mis reservas</a></li>
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/mi-cuenta}">Mis reservas</a></li>
+          </ul>
+          <!-- Sin sesión -->
+          <a class="btn btn-dorado" sec:authorize="!isAuthenticated()" th:href="@{/login}"><i class="bi bi-person me-1"></i>Ingresar</a>
+          <!-- Cliente -->
+          <div class="dropdown" sec:authorize="hasRole('CLIENTE')">
+            <button class="btn btn-contorno dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle me-1"></i>Hola, <span sec:authentication="principal.primerNombre">Cliente</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/mi-cuenta}">Mis reservas</a></li>
+              <li><a class="dropdown-item" th:href="@{/mi-cuenta/datos}">Mis datos</a></li>
+              <li><a class="dropdown-item" th:href="@{/mi-cuenta/contrasena}">Cambiar contraseña</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form th:action="@{/logout}" method="post">
+                  <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+          <!-- Personal -->
+          <a class="btn btn-dorado" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}"><i class="bi bi-speedometer2 me-1"></i>Ir al panel</a>
+          <a class="btn btn-dorado" sec:authorize="hasRole('EMBARQUE')" th:href="@{/embarque}"><i class="bi bi-speedometer2 me-1"></i>Ir al panel</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Pasos de la compra: paso actual del 1 al 5 -->
+  <nav th:fragment="pasosCompra(pasoActual)" class="pasos-compra" aria-label="Pasos de la compra">
+    <ol class="container">
+      <li th:each="nombre, estado : ${ {'Viaje', 'Asientos', 'Pasajeros', 'Pago', 'Confirmación'} }"
+          th:classappend="${estado.count == pasoActual} ? 'paso-actual' : (${estado.count < pasoActual} ? 'paso-hecho')"
+          th:attr="aria-current=${estado.count == pasoActual} ? 'step'">
+        <span class="numero-paso">
+          <i class="bi bi-check-lg" th:if="${estado.count < pasoActual}"></i>
+          <span th:unless="${estado.count < pasoActual}" th:text="${estado.count}"></span>
+        </span>
+        <span class="nombre-paso" th:text="${nombre}"></span>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- Encabezado azul de las páginas internas -->
+  <section th:fragment="cabeceraPagina(titulo, subtitulo)" class="cabecera-pagina">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h1 th:utext="${titulo}">Título</h1>
+        <p th:if="${subtitulo != null}" th:text="${subtitulo}"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Temporizador de la reserva: segundos que quedan al dibujar la página -->
+  <div th:fragment="temporizador(segundos)" class="temporizador" id="temporizador" th:attr="data-segundos=${segundos}"
+       role="timer" aria-live="off">
+    <i class="bi bi-stopwatch"></i><span id="tiempo-restante">--:--</span>
+  </div>
+
+  <!-- Aviso y ventana cuando termina el tiempo -->
+  <div th:fragment="avisoTiempo(urlAsientos)" class="modal fade" id="modal-tiempo" tabindex="-1" data-bs-backdrop="static"
+       data-bs-keyboard="false" aria-labelledby="titulo-tiempo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header encabezado-modal">
+          <h2 class="modal-title fs-5" id="titulo-tiempo">Se acabó el tiempo</h2>
+        </div>
+        <div class="modal-body">Tu tiempo terminó. Los asientos se liberaron.</div>
+        <div class="modal-footer">
+          <a class="btn btn-dorado" th:href="@{${urlAsientos}}">Elegir asientos otra vez</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen de la compra (A4 y A5): usa viaje, resumen, compra, posiciones y total del modelo -->
+  <aside th:fragment="resumenCompra" class="resumen-compra">
+    <h2 class="h5 mb-3">Resumen de compra</h2>
+    <dl>
+      <dt>Ruta</dt>
+      <dd th:text="|${viaje.ruta.terminalOrigen.ciudad} → ${viaje.ruta.terminalDestino.ciudad}|">Lima → Cusco</dd>
+      <dt>Salida</dt>
+      <dd th:text="|${T(pe.loschaskis.util.FormatoUtil).fechaLarga(viaje.salida)} · ${T(pe.loschaskis.util.FormatoUtil).hora(viaje.salida)}|">Sáb 24 ene 2026 · 17:00</dd>
+      <dt>Servicio</dt>
+      <dd th:text="|${T(pe.loschaskis.util.FormatoUtil).nombreServicio(viaje.servicio.nombre)} · ${viaje.servicio.tipoAsiento} ${viaje.servicio.anguloAsiento}°|">VIP</dd>
+      <dt>Asientos</dt>
+      <dd>
+        <div th:each="asiento, e : ${compra.asientos}">
+          <strong th:text="|Asiento ${asiento}|">Asiento 7</strong>
+          <span class="text-secondary" th:text="|· ${posiciones[e.index]}|">· Ventana</span>
+          <span class="d-block small text-secondary"
+                th:if="${compra.pasajeros.size() > e.index}"
+                th:text="|${compra.pasajeros[e.index].nombres} ${compra.pasajeros[e.index].apellidos}|">Nombre</span>
+        </div>
+      </dd>
+    </dl>
+    <hr>
+    <div class="d-flex justify-content-between small">
+      <span th:text="|${compra.asientos.size()} × ${T(pe.loschaskis.util.FormatoUtil).soles(resumen.precio)}|">2 × S/ 130.00</span>
+    </div>
+    <div class="total-linea mt-1"><span>Total</span><span th:text="${T(pe.loschaskis.util.FormatoUtil).soles(total)}">S/ 260.00</span></div>
+  </aside>
+
+  <!-- Los 3 pasos antes de viajar -->
+  <section th:fragment="antesDeViajar" class="tarjeta-blanca">
+    <h2 class="h5">Antes de viajar</h2>
+    <ol class="pasos-antes mb-0 ps-3">
+      <li>Llega al terminal 45 minutos antes de la salida.</li>
+      <li>Lleva el documento original de cada pasajero (el mismo del pasaje).</li>
+      <li>Muestra el QR del pasaje, impreso o en el celular.</li>
+    </ol>
+  </section>
+
+  <!-- Estado calculado de la compra -->
+  <span th:fragment="etiquetaCompra(estado)" class="etiqueta-compra"
+        th:classappend="${estado == 'CONFIRMADA'} ? 'compra-confirmada' : (${estado == 'REPROGRAMADO'} ? 'compra-reprogramado' : 'compra-viajo')"
+        th:text="${estado == 'CONFIRMADA'} ? 'Confirmada' : (${estado == 'REPROGRAMADO'} ? 'Reprogramado' : 'Viajó')">Confirmada</span>
+
+  <!-- Menú lateral de Mi cuenta -->
+  <nav th:fragment="menuCuenta(seccion)" class="menu-cuenta" aria-label="Mi cuenta">
+    <a th:href="@{/mi-cuenta}" th:classappend="${seccion == 'reservas'} ? 'activo'"><i class="bi bi-ticket-perforated"></i>Mis reservas</a>
+    <a th:href="@{/mi-cuenta/datos}" th:classappend="${seccion == 'datos'} ? 'activo'"><i class="bi bi-person"></i>Mis datos</a>
+    <a th:href="@{/mi-cuenta/contrasena}" th:classappend="${seccion == 'contrasena'} ? 'activo'"><i class="bi bi-key"></i>Cambiar contraseña</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button>
+    </form>
+  </nav>
+
+  <!-- Columna izquierda de ingreso, registro y recuperar contraseña -->
+  <aside th:fragment="panelAcceso" class="panel-acceso" aria-hidden="true">
+    <div class="foto-acceso">
+      <th:block th:replace="~{fragmentos/comunes :: imagenConRespaldo('login-fondo.jpg', 1000, 1400, 'Montañas al atardecer')}"></th:block>
+    </div>
+    <div class="capa-acceso">
+      <a th:href="@{/}" class="logo-texto logo-claro">
+        <span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span>
+      </a>
+      <p>Conectando caminos, uniendo destinos.</p>
+    </div>
+  </aside>
+
+  <footer th:fragment="pie" class="pie-portal">
+    <div class="borde-montanas" aria-hidden="true"></div>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-12 col-md-3">
+          <p class="logo-texto logo-claro"><span class="logo-los">Los</span> <span class="logo-chaskis">Chaskis</span></p>
+          <p>Conectando caminos, uniendo destinos.</p>
+          <div class="redes">
+            <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <h2>Enlaces</h2>
+          <ul class="list-unstyled">
+            <li><a href="/#inicio">Inicio</a></li>
+            <li><a href="/#servicios">Servicios</a></li>
+            <li><a href="/#terminales">Terminales</a></li>
+            <li><a href="/#contacto">Contacto</a></li>
+            <li><a th:href="@{/preguntas-frecuentes}">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3">
+          <h2>Soporte</h2>
+          <ul class="list-unstyled">
+            <li><a th:href="@{/terminos}">Términos y condiciones</a></li>
+            <li><a th:href="@{/privacidad}">Política de privacidad</a></li>
+            <li><a th:href="@{/libro-reclamaciones}">Libro de reclamaciones</a></li>
+          </ul>
+        </div>
+        <div class="col-12 col-md-3">
+          <h2>Contacto</h2>
+          <ul class="list-unstyled">
+            <li><i class="bi bi-telephone me-2"></i>(01) 615 4444</li>
+            <li><i class="bi bi-whatsapp me-2"></i><a href="https://wa.me/51987654321" target="_blank" rel="noopener">987 654 321</a></li>
+            <li><i class="bi bi-envelope me-2"></i>ventas@loschaskis.pe</li>
+          </ul>
+        </div>
+      </div>
+      <p class="linea-final">© 2026 Los Chaskis</p>
+    <script th:src="@{/js/portal.js}"></script>
+    </div>
+  </footer>
+
+</body>
+</html>

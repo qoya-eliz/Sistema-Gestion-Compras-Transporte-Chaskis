@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/admin :: cabeza('Detalle de la ruta')}"></head>
+<body>
+<div class="diseno-panel">
+  <th:block th:replace="~{fragmentos/admin :: barraLateral('rutas')}"></th:block>
+  <div>
+    <th:block th:replace="~{fragmentos/admin :: barraSuperior('Detalle de la ruta')}"></th:block>
+    <main class="contenido-panel">
+      <th:block th:replace="~{fragmentos/comunes :: alertas}"></th:block>
+      <div class="mb-3">
+        <a class="btn btn-contorno" th:href="@{/admin/rutas}"><i class="bi bi-arrow-left me-1"></i>Volver a rutas</a>
+        <a class="btn btn-dorado" th:href="@{/admin/rutas/edit/{id}(id=${ruta.id})}"><i class="bi bi-pencil me-1"></i>Editar</a>
+      </div>
+
+      <div class="tarjeta-chaskis p-4">
+        <h2 class="h5">
+          <span th:text="${ruta.codigo}"></span> ·
+          <span th:text="|${ruta.terminalOrigen.ciudad} → ${ruta.terminalDestino.ciudad}|"></span>
+          <th:block th:replace="~{fragmentos/comunes :: etiquetaEstado(${ruta.activo} ? 'ACTIVO' : 'INACTIVO', ${ruta.activo} ? 'Activa' : 'Inactiva')}"></th:block>
+        </h2>
+        <p class="text-secondary mb-3">
+          <span th:text="|${ruta.terminalOrigen.nombre} → ${ruta.terminalDestino.nombre}|"></span> · <span th:text="|${ruta.distanciaKm} km|"></span>
+        </p>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Servicio</th><th>Precio</th><th>Duración</th></tr></thead>
+            <tbody>
+              <tr th:each="tarifa, vuelta : ${formulario.tarifas}">
+                <td th:text="${T(pe.loschaskis.util.FormatoUtil).nombreServicio(servicios[vuelta.index].nombre)}"></td>
+                <td th:text="${tarifa.precio != null} ? ${T(pe.loschaskis.util.FormatoUtil).soles(tarifa.precio)} : '—'"></td>
+                <td th:text="${tarifa.horas != null} ? |${tarifa.horas} h ${tarifa.minutos} min| : '—'"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<th:block th:replace="~{fragmentos/comunes :: guiones}"></th:block>
+</body>
+</html>
