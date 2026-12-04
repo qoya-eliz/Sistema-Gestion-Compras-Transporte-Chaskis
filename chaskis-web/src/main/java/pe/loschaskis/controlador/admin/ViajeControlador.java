@@ -207,7 +207,6 @@ public class ViajeControlador {
                                         @Validated @ModelAttribute("formulario") FormularioReprogramacion formulario,
                                         BindingResult resultado, @AuthenticationPrincipal UsuarioSesion actual,
                                         Model model, RedirectAttributes redirigir) {
-        Viaje viaje = viajeServicio.buscar(id);
         if (!resultado.hasErrors()) {
             try {
                 viajeServicio.reprogramar(id, formulario, actual.getId());
@@ -219,7 +218,8 @@ public class ViajeControlador {
                 model.addAttribute("mensajeError", e.getMessage());
             }
         }
-        prepararReprogramacion(model, viaje, formulario);
+        // Se carga después del posible rollback
+        prepararReprogramacion(model, viajeServicio.buscar(id), formulario);
         return "admin/viajes/reprogramar";
     }
 
